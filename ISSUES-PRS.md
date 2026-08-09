@@ -4,7 +4,7 @@ This file is the sole source of truth for every finding's ID, delivery mode, lif
 Read and update this ledger instead of inferring state from chat history, clone reports, or earlier reviews.
 `FORMAT.md` owns research, drafting, implementation authorization, approval, and publication rules.
 
-Next finding ID: ISSUE-2026-015
+Next finding ID: ISSUE-2026-019
 
 ## Datastore Findings
 
@@ -815,3 +815,241 @@ Linked source must remain visible and explicit in both project files.
 - Inspect installer and packaging references to both helper binaries.
 - Search upstream history for prior helper consolidation or naming decisions.
 - Reproduce the incorrect diagnostic in a supported Windows packaging environment.
+
+## Add Movie Findings
+
+### ISSUE-2026-015 — add movie: validation failures are hidden by modal lifecycle
+
+Status: Hold — current upstream reproduction and pull request research are pending.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; external issue reproduction is reported; local runtime behavior is not reproduced.
+Internal priority: High.
+Confidence: High.
+Type: Correctness — validation output and lifecycle orchestration.
+Publication target: Undecided.
+
+#### Summary
+
+The Add Movie selector derives validation errors and warnings, but the shared modal content does not pass them to `Form`.
+The Discover variant also closes immediately after dispatch, before the request can expose a rejected result.
+
+#### Evidence
+
+- `frontend/src/AddMovie/AddNewMovie/AddNewMovieModalContentConnector.js:17-37` derives both validation collections.
+- `frontend/src/AddMovie/AddNewMovie/AddNewMovieModalContent.js:203-221` renders `Form` without those collections.
+- `frontend/src/Components/Form/Form.tsx:7-40` already owns global validation error and warning presentation.
+- `frontend/src/Collection/AddNewMovieCollectionMovieModalContent.tsx:155-158` passes both collections to `Form`.
+- `frontend/src/DiscoverMovie/AddNewDiscoverMovieModalContentConnector.js:56-78` closes immediately after dispatch.
+- `frontend/src/Store/Actions/addMovieActions.js:115-170` stores `addError` across the Add Movie request lifecycle.
+- `frontend/src/Store/Actions/discoverMovieActions.js:691-713` stores the same failure and updates success state.
+- [Radarr issue #11408](https://github.com/Radarr/Radarr/issues/11408) reports a flashed dialog and hidden path conflict.
+
+#### Shared change pressure
+
+The selector, modal content, and Add Movie actions implement one validation feedback lifecycle.
+
+#### Impact
+
+A structured HTTP 400 can be retained in Redux while the form receives no validation output.
+Issue #11408 reports that users see the dialog flash and must inspect logs to identify the path conflict.
+Network and HTTP 5xx presentation are not established by this finding.
+
+#### Proposed direction
+
+Pass the existing validation collections to `Form` and declare them in the component prop contract.
+Clear `addError` when each request starts and let the existing Discover success state close the modal.
+
+#### Risks and boundaries
+
+Preserve the current success transition through `isExisting` or item removal after deleting the eager close.
+Do not claim that the existing validation selector covers network failures or HTTP 5xx responses.
+Do not introduce a second error model beside the current settings selector and Redux state.
+
+#### Verification
+
+- Reproduce a structured path-conflict response and confirm the modal remains open with the returned validation message.
+- Submit a corrected movie and confirm the existing success transition closes the modal.
+- Retry after a failure and confirm the previous `addError` is absent while the new request is pending.
+
+#### Missing publication evidence
+
+- Confirm the exact control flow and line ranges on current `upstream/develop`.
+- Reproduce the #11408 path-conflict scenario against current upstream.
+- Search open and merged pull requests for an active Add Movie validation or modal-lifecycle fix.
+
+## Health Check Findings
+
+### ISSUE-2026-016 — health checks: disabled RSS still reports missing RSS indexers
+
+Status: Hold — expected health policy and current upstream behavior need confirmation.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; external issue impact is reported; policy intent and local runtime behavior are not verified.
+Internal priority: Medium.
+Confidence: Medium.
+Type: Correctness — configuration and health-policy orchestration.
+Publication target: Undecided.
+
+#### Summary
+
+`RssSyncInterval` uses zero to disable RSS scheduling, but `IndexerRssCheck` ignores that configuration.
+Operators who intentionally disable RSS can therefore retain a health error about having no RSS-enabled indexers.
+
+#### Evidence
+
+- `src/NzbDrone.Core/Configuration/ConfigService.cs:106-110` owns the RSS interval and its default.
+- `src/NzbDrone.Core/Jobs/TaskManager.cs:184-198` returns an interval of zero and disables RSS scheduling.
+- `src/NzbDrone.Core/HealthCheck/Checks/IndexerRssCheck.cs:8-38` only inspects indexer capabilities.
+- `src/NzbDrone.Core/Localization/Core/en.json:1722-1724` documents zero as the RSS-disable value.
+- `src/NzbDrone.Core.Test/HealthCheck/Checks/IndexerRssCheckFixture.cs:16-99` owns focused check coverage.
+- [Radarr issue #11387](https://github.com/Radarr/Radarr/issues/11387) reports the warning with external automation.
+- [Radarr issue #11577](https://github.com/Radarr/Radarr/issues/11577) reports the same intentional configuration.
+
+#### Shared change pressure
+
+The scheduler and RSS health check interpret the same authoritative `RssSyncInterval` setting.
+
+#### Impact
+
+The scheduler disables RSS at zero, but the health check can still classify the resulting indexer state as unhealthy.
+The linked issues report persistent health noise, but the desired upstream warning policy is not established.
+
+#### Proposed direction
+
+Let `IndexerRssCheck` return OK when the authoritative RSS interval is zero.
+Recheck on `ConfigSavedEvent` so the health state follows configuration changes promptly.
+
+#### Risks and boundaries
+
+This is a product-policy choice because the existing warning remains factually useful for accidental RSS deactivation.
+Skip only this RSS capability check at zero and preserve every positive-interval warning and error.
+Existing fixture cases must explicitly configure a positive interval because mock integer defaults are zero.
+
+#### Verification
+
+- Update `IndexerRssCheckFixture` so every existing warning and error case uses a positive RSS interval.
+- Cover the intentional zero interval in the same fixture and expect an OK result.
+- Confirm saving zero or a positive interval causes the health check to be evaluated again.
+
+#### Missing publication evidence
+
+- Confirm the exact behavior on current `upstream/develop`.
+- Search complete issue and pull request history for an accepted RSS-disable health policy.
+- Obtain maintainer direction on whether zero should suppress the warning or keep accidental deactivation visible.
+
+## Freebox Findings
+
+### ISSUE-2026-017 — freebox: an empty torrent queue can reach LINQ as null
+
+Status: Hold — current response replay and pull request research are pending.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; external issue reproduction is reported; local runtime behavior is not reproduced.
+Internal priority: Medium.
+Confidence: High.
+Type: Correctness — external response normalization.
+Publication target: Undecided.
+
+#### Summary
+
+The Freebox torrent-list endpoint can return success without a `result` property for an empty queue.
+`GetTorrents()` forwards the resulting null value to a caller that immediately applies LINQ.
+
+#### Evidence
+
+- `src/NzbDrone.Core/Download/Clients/FreeboxDownload/FreeboxDownloadProxy.cs:109-114` returns `.Result` directly.
+- `src/NzbDrone.Core/Download/Clients/FreeboxDownload/Responses/FreeboxResponse.cs:10-17` can omit the generic result.
+- `src/NzbDrone.Core/Download/Clients/FreeboxDownload/TorrentFreeboxDownload.cs:39-46` calls `.Where` on the returned value.
+- [Radarr issue #11388](https://github.com/Radarr/Radarr/issues/11388) reports `success: true` without `result`.
+- The same issue reports `ArgumentNullException` from `Enumerable.Where` during each empty-queue poll.
+
+#### Shared change pressure
+
+The Freebox adapter owns translation from the external torrent-list response into Radarr's internal queue contract.
+
+#### Impact
+
+The source path deterministically permits a null LINQ source when Freebox omits `result`.
+Issue #11388 reports repeated health errors while the queue is validly empty.
+
+#### Proposed direction
+
+Normalize a missing result to an empty list only in `GetTorrents()`.
+Keep the generic `FreeboxResponse<T>` contract unchanged for endpoints where a missing result may mean something else.
+
+#### Risks and boundaries
+
+The endpoint-local fallback treats `success: true` without `result` as an empty queue.
+Do not add a global DTO default that could hide malformed responses from unrelated Freebox endpoints.
+Preserve existing handling for unsuccessful responses.
+
+#### Verification
+
+- Replay the reported `{"success":true}` torrent-list response and expect an empty non-null queue.
+- Confirm the immediate `.Where` consumer completes without an exception.
+- Replay a populated response and confirm every torrent remains present.
+
+#### Missing publication evidence
+
+- Confirm the response path on current `upstream/develop`.
+- Search open and merged pull requests for an active Freebox empty-queue fix.
+- Reproduce the response through a focused existing HTTP fixture or captured provider response.
+
+## Plex Notification Findings
+
+### ISSUE-2026-018 — plex: path refresh stops after the first matching library
+
+Status: Hold — focused service verification and prior-art research are pending.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; external issue reproduction is reported; local runtime behavior is not reproduced.
+Internal priority: Medium.
+Confidence: High.
+Type: Correctness — notification loop orchestration.
+Publication target: Undecided.
+
+#### Summary
+
+`PlexServerService` returns after refreshing the first library section whose location matches the imported movie path.
+Additional Plex libraries mapped to the same Radarr path are therefore not refreshed.
+
+#### Evidence
+
+- `src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs:98-149` scans sections and locations.
+- `src/NzbDrone.Core/Notifications/Plex/Server/PlexServerService.cs:123` returns after the first matching update.
+- The existing fallback refreshes every section only when no location matches.
+- [Radarr issue #11581](https://github.com/Radarr/Radarr/issues/11581) reproduces two libraries with one shared path.
+- The issue reports that import and delete events refresh only the first matching library.
+
+#### Shared change pressure
+
+Path matching and section refreshes are one notification workflow for a single imported or deleted movie path.
+
+#### Impact
+
+The early return deterministically prevents later matching sections from receiving an update.
+Issue #11581 reports stale Plex content in the second library after imports and deletions.
+
+#### Proposed direction
+
+Compute the mapped path once and retain every matching `(section, location)` pair.
+Update each distinct matching section sequentially and use the existing all-sections fallback only when no pair matches.
+
+#### Risks and boundaries
+
+Retain the matching location because `UpdateSectionPath` uses its path to construct the refresh request.
+Preserve synchronous fail-fast behavior and do not introduce parallel or best-effort request semantics.
+Do not run the no-match fallback after one or more targeted updates.
+
+#### Verification
+
+- Provide two matching sections and one nonmatching section and expect exactly two targeted proxy updates.
+- Confirm each update uses the location associated with its section.
+- Provide no matching location and confirm the existing all-sections fallback remains unchanged.
+
+#### Missing publication evidence
+
+- Confirm the exact control flow and line ranges on current `upstream/develop`.
+- Reproduce the two-library scenario through the focused service boundary.
+- Search open and merged pull requests for an active multi-library refresh fix.
