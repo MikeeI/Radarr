@@ -1058,9 +1058,9 @@ Do not run the no-match fallback after one or more targeted updates.
 
 ### ISSUE-2026-019 — client schema: property-name casing duplicates the common string utility
 
-Status: Ready — verified commit `3e775f3d8` is pushed and the exact pull request draft awaits approval.
+Status: Published.
 Delivery mode: Pull request.
-Location: Not published.
+Location: https://github.com/Radarr/Radarr/pull/11607
 Evidence class: Source-proven and verified by focused existing tests; user impact is not measured.
 Internal priority: Low.
 Confidence: High.
@@ -1118,8 +1118,8 @@ No unrelated schema mapping or casing rule belongs in this pull request.
 
 #### Missing publication evidence
 
-No additional technical publication evidence is required.
-Exact draft approval, external publication, upstream review, and merge remain pending.
+No additional publication evidence is required.
+Upstream review and merge remain pending.
 
 #### Pull request draft
 
@@ -1197,9 +1197,9 @@ Thank you for your work.
 
 ### ISSUE-2026-020 — movie details: modal visibility bypasses the existing state hook
 
-Status: Ready — verified commit `b6df1c34e` is pushed and the exact pull request draft awaits approval.
+Status: Published.
 Delivery mode: Pull request.
-Location: Not published.
+Location: https://github.com/Radarr/Radarr/pull/11608
 Evidence class: Source-proven and verified by targeted lint and build; runtime modal behavior is not observed.
 Internal priority: Low.
 Confidence: High.
@@ -1260,9 +1260,9 @@ Poster error state, touch state, modal options, and cross-modal policy remain ou
 
 #### Missing publication evidence
 
-No additional technical publication evidence is required.
+No additional publication evidence is required.
 Runtime modal behavior was not manually observed, so the unchanged behavior claim remains source-proven rather than observed.
-Exact draft approval, external publication, upstream review, and merge remain pending.
+Upstream review and merge remain pending.
 
 #### Pull request draft
 
