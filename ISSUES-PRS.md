@@ -4,7 +4,7 @@ This file is the sole source of truth for every finding's ID, delivery mode, lif
 Read and update this ledger instead of inferring state from chat history, clone reports, or earlier reviews.
 `FORMAT.md` owns research, drafting, implementation authorization, approval, and publication rules.
 
-Next finding ID: ISSUE-2026-021
+Next finding ID: ISSUE-2026-025
 
 ## Datastore Findings
 
@@ -1176,3 +1176,233 @@ Reject the migration if formatted hook destructuring is not materially simpler t
 - Search open and merged Radarr issues and pull requests for `useModalOpenState` adoption or modal-state cleanup.
 - Inspect history for shared modal lifecycle changes or evidence that maintainers prefer explicit local state.
 - Measure the formatted replacement before claiming deletion leverage.
+
+## Build and Test Findings
+
+### ISSUE-2026-021 — test runner: shell wrapper suppresses failed test exit codes
+
+Status: Published.
+Delivery mode: Pull request.
+Location: https://github.com/Radarr/Radarr/pull/11603
+Evidence class: Observed and source-proven.
+Internal priority: High.
+Confidence: High.
+Type: Correctness — test orchestration.
+Publication target: new pull request.
+
+#### Summary
+
+`test.sh` classified every captured `dotnet test` exit code as success because every process status is nonnegative.
+Failed tests therefore returned zero to shell callers instead of propagating the captured status.
+
+#### Evidence
+
+- `test.sh:76-84` tested whether `EXIT_CODE` was greater than or equal to zero and exited zero on that branch.
+- Pull request commit `9158b21b5` replaces the conditional with `exit "$EXIT_CODE"`.
+- A stubbed `dotnet` returning `7` caused `test.sh Linux Unit Test` to return `7`.
+- A stubbed `dotnet` returning `0` caused the same command to return `0`.
+
+#### Shared change pressure
+
+`test.sh` is the shell boundary that owns both test execution and the status observed by local or automated callers.
+Its exit contract must follow the selected `dotnet test` invocation without a second interpretation.
+
+#### Impact
+
+The previous wrapper deterministically hid every failed `dotnet test` run from its caller.
+The focused stub reproduction observed both the failing and successful status paths.
+
+#### Proposed direction
+
+Return the captured `dotnet test` status directly after the platform and test-type dispatch.
+The published pull request implements this one-line ownership rule.
+
+#### Risks and boundaries
+
+Preserve the existing platform, test-type, coverage, and filter argument construction.
+Return zero only when `dotnet test` returns zero and preserve every nonzero status.
+
+#### Verification
+
+- Run the wrapper with a stubbed `dotnet` returning zero and expect zero.
+- Run the wrapper with a stubbed `dotnet` returning a nonzero status and expect that exact status.
+- Confirm invalid platform or test-type inputs retain their existing dedicated exit codes.
+
+#### Missing publication evidence
+
+No additional publication evidence is required.
+Upstream review and merge remain pending.
+
+## Performance Findings
+
+### ISSUE-2026-022 — movie statistics: result linking repeatedly scans every file row
+
+Status: Published.
+Delivery mode: Pull request.
+Location: https://github.com/Radarr/Radarr/pull/11604
+Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Internal priority: High.
+Confidence: High.
+Type: Performance — result-linking algorithm.
+Publication target: new pull request.
+
+#### Summary
+
+`MovieStatisticsRepository.MapResults` searched the complete file-statistics list separately for every movie.
+The grouped result sets already share `MovieId`, so one request-local index can own the join.
+
+#### Evidence
+
+- `src/NzbDrone.Core/MovieStats/MovieStatisticsRepository.cs:40-48` used `SingleOrDefault` inside the movie loop.
+- `MovieFilesBuilder` groups the file result by `MovieId` at repository lines 70-85.
+- Pull request commit `30131bc9f` builds one dictionary and uses `TryGetValue` for each movie.
+- `MovieStatisticsFixture` passed all three focused cases after the change.
+- `git diff --check` passed for the changed file.
+
+#### Shared change pressure
+
+The movie and file-statistics queries are two halves of one statistics result joined by `MovieId`.
+Every full-library and ID-scoped statistics caller depends on the same linking rule.
+
+#### Impact
+
+The source-proven linking cost changes from O(N × F) scans to O(N + F) indexing and lookups.
+No wall-clock benchmark or production latency reduction has been measured.
+
+#### Proposed direction
+
+Index `filesResult` once by `MovieId` and link each movie with `TryGetValue`.
+The published pull request implements this local algorithm change without adding an abstraction.
+
+#### Risks and boundaries
+
+Preserve zero size and missing release-group behavior when a movie has no file row.
+Keep duplicate-key failure visible because the SQL grouping is expected to return one row per movie.
+
+#### Verification
+
+- Run `MovieStatisticsFixture` for movies with and without files.
+- Compare every returned `MovieStatistics` field before and after the algorithm change.
+- Benchmark representative library sizes before claiming user-visible latency improvement.
+
+#### Missing publication evidence
+
+A representative runtime benchmark remains missing.
+Upstream review and merge remain pending.
+
+### ISSUE-2026-023 — queue API: bulk removal rebuilds pending lookup for every ID
+
+Status: Published.
+Delivery mode: Pull request.
+Location: https://github.com/Radarr/Radarr/pull/11605
+Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Internal priority: Medium.
+Confidence: High.
+Type: Performance — request orchestration.
+Publication target: new pull request.
+
+#### Summary
+
+`QueueController.RemoveMany` called `FindPendingQueueItem` separately for every requested queue ID.
+Each lookup rebuilt and hydrated the complete pending queue before the controller performed any removal.
+
+#### Evidence
+
+- `src/Radarr.Api.V3/Queue/QueueController.cs:96-124` resolved all selected IDs before removing any item.
+- `src/NzbDrone.Core/Download/Pending/PendingReleaseService.cs:178-217` rebuilt the pending queue per lookup.
+- Pull request commit `ee1cfd5c1` indexes one `GetPendingQueue()` snapshot by queue ID.
+- `Radarr.Api.V3` built successfully with the change.
+- `PendingReleaseServiceFixture` passed two tests and `QueueFixture` passed two integration tests.
+- `git diff --check` passed for the changed file.
+
+#### Shared change pressure
+
+Every selected ID in one bulk request must be classified against the same pre-removal queue state.
+That classification has one request-level reason to build and retain a pending lookup.
+
+#### Impact
+
+The initial pending classification changes from B complete queue builds to one build plus B dictionary lookups.
+`RemovePendingQueueItems` can still rebuild pending data for each actual pending removal.
+No wall-clock benchmark or production latency reduction has been measured.
+
+#### Proposed direction
+
+Build one request-scoped pending queue snapshot and index it by queue ID before classifying selected IDs.
+The published pull request implements only this safe controller boundary.
+
+#### Risks and boundaries
+
+Keep pending and tracked removal order, blocklist behavior, and unknown-ID handling unchanged.
+Do not apply the snapshot model to bulk grabs, where each download may change state before the next ID.
+
+#### Verification
+
+- Build `Radarr.Api.V3`.
+- Run `PendingReleaseServiceFixture` and `QueueFixture`.
+- Exercise mixed pending, tracked, duplicate, and unknown IDs while comparing removals and blocklist effects.
+- Measure requests with increasing selected-ID and pending-queue counts before claiming latency improvement.
+
+#### Missing publication evidence
+
+A representative bulk-removal benchmark remains missing.
+Upstream review and merge remain pending.
+
+### ISSUE-2026-024 — movie editor: bulk notifications repeat resource data queries
+
+Status: Published.
+Delivery mode: Pull request.
+Location: https://github.com/Radarr/Radarr/pull/11606
+Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Internal priority: High.
+Confidence: High.
+Type: Performance — resource mapping orchestration.
+Publication target: new pull request.
+
+#### Summary
+
+`MoviesBulkEditedEvent` mapped each movie through the single-item resource path.
+That path issued one translation query and two statistics queries for every edited movie.
+
+#### Evidence
+
+- `src/Radarr.Api.V3/Movies/MovieController.cs:341-346` called `MapToResource` once per event movie.
+- `MovieController.cs:177-196` loaded translations, statistics, covers, and root-folder data per movie.
+- `MovieStatisticsRepository.cs:34-37` issued two result queries for a single movie.
+- `MovieTranslationService.cs:29-32` delegated each metadata translation lookup to its repository.
+- Pull request commit `384a90759` adds ID-scoped batch methods and one batch resource mapper.
+- `Radarr.Api.V3` built successfully, `MovieStatisticsFixture` passed three tests, and `MovieEditorFixture` passed.
+
+#### Shared change pressure
+
+Every resource emitted for one bulk-edit event follows the same translation, statistics, cover, and root-folder mapping contract.
+The event collection provides one bounded set of IDs for loading that shared data.
+
+#### Impact
+
+The source path changes from N translation plus 2N statistics queries to one translation plus two statistics queries.
+Root-folder records are also loaded once per event.
+No SQL trace, wall-clock benchmark, or production latency reduction has been measured.
+
+#### Proposed direction
+
+Load translations and statistics only for the event IDs, load root folders once, and map resources in event order.
+The published pull request keeps individual SignalR broadcasts and the single-item mapper unchanged.
+
+#### Risks and boundaries
+
+Preserve resource fields, cover URL conversion, missing-statistics defaults, and broadcast order.
+Return without querying when the event collection is empty.
+Rebase the statistics repository overlap if pull request #11604 merges first.
+
+#### Verification
+
+- Build `Radarr.Api.V3`.
+- Run `MovieStatisticsFixture` and the `MovieEditorFixture` integration test.
+- Compare emitted resources and SignalR broadcast order for one and multiple edited movies.
+- Count SQL queries and benchmark representative bulk sizes before claiming user-visible latency improvement.
+
+#### Missing publication evidence
+
+A SQL trace and representative runtime benchmark remain missing.
+Upstream review, merge, and possible rebase after pull request #11604 remain pending.
