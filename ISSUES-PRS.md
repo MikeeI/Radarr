@@ -4,7 +4,7 @@ This file is the sole source of truth for every finding's ID, delivery mode, lif
 Read and update this ledger instead of inferring state from chat history, clone reports, or earlier reviews.
 `FORMAT.md` owns research, drafting, implementation authorization, approval, and publication rules.
 
-Next finding ID: ISSUE-2026-019
+Next finding ID: ISSUE-2026-021
 
 ## Datastore Findings
 
@@ -1053,3 +1053,126 @@ Do not run the no-match fallback after one or more targeted updates.
 - Confirm the exact control flow and line ranges on current `upstream/develop`.
 - Reproduce the two-library scenario through the focused service boundary.
 - Search open and merged pull requests for an active multi-library refresh fix.
+
+## API Client Schema Findings
+
+### ISSUE-2026-019 — client schema: property-name casing duplicates the common string utility
+
+Status: Hold — source equivalence is proven; current upstream and prior-art research are pending.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; current schema divergence is not established.
+Internal priority: Low.
+Confidence: High.
+Type: DRY — naming transformation duplication.
+Publication target: Undecided.
+
+#### Summary
+
+`SchemaBuilder` owns a private first-character lowercase helper for property names.
+The same file already uses the common `FirstCharToLower` extension for client-schema strings.
+Both implementations apply invariant lowercase to the first character and preserve the remainder.
+
+#### Evidence
+
+- `src/NzbDrone.Common/Extensions/StringExtensions.cs:31-39` owns `FirstCharToLower`.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:134,182` call the private `GetCamelCaseName` helper.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:344-347` implements the duplicate transformation.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:142,162` already calls `FirstCharToLower` in production.
+- AST matching confirmed `char.ToLowerInvariant(name[0]) + name.Substring(1)` in the private helper.
+- `src/NzbDrone.Api.Test/ClientSchemaTests/SchemaBuilderFixture.cs:43,61` asserts flat and nested camel-cased field names.
+- `src/NzbDrone.Common.Test/ExtensionTests/StringExtensionTests/FirstCharacterToLowerFixture.cs:11-34` contains focused tests.
+- The fixture covers empty, null, mixed-case, and Turkish-culture behavior.
+
+#### Shared change pressure
+
+Client-schema property names and schema string values use one invariant first-character lowercase convention.
+Any casing-rule change should have one owner instead of separate helper and extension implementations.
+
+#### Impact
+
+The private helper adds a second owner for the same naming transformation and can drift from the tested common utility.
+No current schema-name mismatch or user-visible failure has been reproduced.
+
+#### Proposed direction
+
+Replace both `GetCamelCaseName(propertyInfo.Name)` calls with `propertyInfo.Name.FirstCharToLower()`.
+Delete the private helper and retain the existing common-extensions dependency.
+
+#### Risks and boundaries
+
+`PropertyInfo.Name` is non-empty, so the extension's additional null and empty handling does not change these callers.
+Preserve exact schema field names and do not broaden this cleanup into unrelated schema mapping changes.
+
+#### Verification
+
+- Run `SchemaBuilderFixture` from `src/NzbDrone.Api.Test/Radarr.Api.Test.csproj`.
+- Run `FirstCharacterToLowerFixture` from `src/NzbDrone.Common.Test/Radarr.Common.Test.csproj`.
+- Confirm `firstName`, `lastName`, and nested `name.firstName` outputs remain unchanged.
+
+#### Missing publication evidence
+
+- Confirm the helper and callsites are unchanged on current `upstream/develop`.
+- Search open and merged Radarr issues and pull requests for `SchemaBuilder`, `GetCamelCaseName`, and casing cleanup.
+- Determine whether maintainers consider the deletion worthwhile without a current behavior defect.
+
+## Movie Details UI Findings
+
+### ISSUE-2026-020 — movie details: modal visibility bypasses the existing state hook
+
+Status: Hold — source duplication is proven; shared change pressure and upstream preference need validation.
+Delivery mode: Undecided.
+Location: Not published.
+Evidence class: Source-proven; current modal behavior is consistent.
+Internal priority: Low.
+Confidence: Medium.
+Type: DRY — local state orchestration duplication.
+Publication target: Undecided.
+
+#### Summary
+
+`MovieDetails` repeats six false-initialized modal states and eleven setter-only open or close callbacks.
+The supported `useModalOpenState` hook already owns the same local lifecycle and stable callback behavior.
+
+#### Evidence
+
+- `frontend/src/Helpers/Hooks/useModalOpenState.ts:3-17` owns false or true initialization plus stable open and close callbacks.
+- `frontend/src/Movie/Details/MovieDetails.tsx:256-262` declares six matching modal visibility states.
+- `frontend/src/Movie/Details/MovieDetails.tsx:268-298,305-315` contains eleven setter-only callbacks.
+- `frontend/src/Movie/Details/MovieDetails.tsx:300-303` separately owns the edit-to-delete modal transition.
+- AST matching confirmed the `useState(false)` and pure `set…(true|false)` callback shapes.
+- LSP references found fourteen existing `useModalOpenState` invocations across ten production components.
+
+#### Shared change pressure
+
+The six simple modal states share one open, close, and mount-reset lifecycle.
+Whether this repeated React idiom has enough change pressure to justify migration is not yet established by history.
+
+#### Impact
+
+The page repeats approximately 40 non-empty lines of replaceable modal state and setter-only callback plumbing.
+No incorrect modal transition, stale state, render regression, or user-visible divergence has been reproduced.
+
+#### Proposed direction
+
+Use `useModalOpenState(false)` for the six modal states in `MovieDetails` only.
+Keep `handleDeleteMoviePress` feature-local and compose the returned edit-close and delete-open callbacks.
+
+#### Risks and boundaries
+
+Tuple positions and similarly named callbacks can be miswired despite compatible TypeScript signatures.
+Do not include poster error state, touch state, modal options, or cross-modal transition policy in the hook.
+Reject the migration if formatted hook destructuring is not materially simpler than the current explicit callbacks.
+
+#### Verification
+
+- Run `yarn lint` and `yarn build`.
+- Smoke organize, manage movies, interactive search, edit, delete, and movie history open and close behavior.
+- Open delete from edit and confirm edit closes before delete opens.
+
+#### Missing publication evidence
+
+- Confirm the hook and `MovieDetails` callsites are unchanged on current `upstream/develop`.
+- Search open and merged Radarr issues and pull requests for `useModalOpenState` adoption or modal-state cleanup.
+- Inspect history for shared modal lifecycle changes or evidence that maintainers prefer explicit local state.
+- Measure the formatted replacement before claiming deletion leverage.
