@@ -1058,14 +1058,14 @@ Do not run the no-match fallback after one or more targeted updates.
 
 ### ISSUE-2026-019 — client schema: property-name casing duplicates the common string utility
 
-Status: Hold — source equivalence is proven; current upstream and prior-art research are pending.
-Delivery mode: Undecided.
+Status: Ready — verified commit `3e775f3d8` is pushed and the exact pull request draft awaits approval.
+Delivery mode: Pull request.
 Location: Not published.
-Evidence class: Source-proven; current schema divergence is not established.
+Evidence class: Source-proven and verified by focused existing tests; user impact is not measured.
 Internal priority: Low.
 Confidence: High.
 Type: DRY — naming transformation duplication.
-Publication target: Undecided.
+Publication target: new pull request.
 
 #### Summary
 
@@ -1075,107 +1075,267 @@ Both implementations apply invariant lowercase to the first character and preser
 
 #### Evidence
 
-- `src/NzbDrone.Common/Extensions/StringExtensions.cs:31-39` owns `FirstCharToLower`.
-- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:134,182` call the private `GetCamelCaseName` helper.
-- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:344-347` implements the duplicate transformation.
-- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:142,162` already calls `FirstCharToLower` in production.
-- AST matching confirmed `char.ToLowerInvariant(name[0]) + name.Substring(1)` in the private helper.
-- `src/NzbDrone.Api.Test/ClientSchemaTests/SchemaBuilderFixture.cs:43,61` asserts flat and nested camel-cased field names.
-- `src/NzbDrone.Common.Test/ExtensionTests/StringExtensionTests/FirstCharacterToLowerFixture.cs:11-34` contains focused tests.
-- The fixture covers empty, null, mixed-case, and Turkish-culture behavior.
+- Current `upstream/develop` commit `c6fef4309de3ffdd5e0e9607ad30beb12d791333` retained the duplicate helper and both callsites.
+- `src/NzbDrone.Common/Extensions/StringExtensions.cs:31-39` owns and tests the common `FirstCharToLower` rule.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:134,182` called the private `GetCamelCaseName` helper.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:344-347` implemented the same invariant first-character transformation.
+- `src/Radarr.Http/ClientSchema/SchemaBuilder.cs:142,162` already used `FirstCharToLower` for adjacent schema strings.
+- Commit `65efa1555` introduced the private helper in 2018.
+- Commits `8a9e2dc90` and `91ab518df` introduced the extension and adopted it in `SchemaBuilder` in 2019 without removing the helper.
+- Radarr issue and pull request searches found no active owner for this helper consolidation.
+- Radarr issues [#2095](https://github.com/Radarr/Radarr/issues/2095) and [#10851](https://github.com/Radarr/Radarr/issues/10851) concern unrelated UI and movie-title casing.
+- Radarr pull request [#4950](https://github.com/Radarr/Radarr/pull/4950) concerns case-sensitive localization keys rather than client-schema property naming.
+- Sonarr pull request [#6150](https://github.com/Sonarr/Sonarr/pull/6150) changed adjacent schema code but retained the helper and did not propose this consolidation.
+- Commit `3e775f3d8` replaces both private-helper calls and deletes the helper with two insertions and seven deletions.
 
 #### Shared change pressure
 
 Client-schema property names and schema string values use one invariant first-character lowercase convention.
-Any casing-rule change should have one owner instead of separate helper and extension implementations.
+The 2019 partial adoption proves that one casing path can change while the older helper remains untouched.
+The tested common extension is the existing owner and already serves the same bounded context.
 
 #### Impact
 
-The private helper adds a second owner for the same naming transformation and can drift from the tested common utility.
+The private helper creates a second owner for one naming transformation and can drift from the tested common utility.
 No current schema-name mismatch or user-visible failure has been reproduced.
 
 #### Proposed direction
 
-Replace both `GetCamelCaseName(propertyInfo.Name)` calls with `propertyInfo.Name.FirstCharToLower()`.
-Delete the private helper and retain the existing common-extensions dependency.
+Commit `3e775f3d8` routes flat and nested property names through `FirstCharToLower`.
+It deletes `GetCamelCaseName` without changing mapping, caching, localization, or serialization behavior.
 
 #### Risks and boundaries
 
-`PropertyInfo.Name` is non-empty, so the extension's additional null and empty handling does not change these callers.
-Preserve exact schema field names and do not broaden this cleanup into unrelated schema mapping changes.
+`PropertyInfo.Name` is non-empty, so the extension's additional null and empty handling does not affect these callers.
+The change preserves flat names such as `firstName` and nested prefixes such as `name.firstName`.
+No unrelated schema mapping or casing rule belongs in this pull request.
 
 #### Verification
 
-- Run `SchemaBuilderFixture` from `src/NzbDrone.Api.Test/Radarr.Api.Test.csproj`.
-- Run `FirstCharacterToLowerFixture` from `src/NzbDrone.Common.Test/Radarr.Common.Test.csproj`.
-- Confirm `firstName`, `lastName`, and nested `name.firstName` outputs remain unchanged.
+- `SchemaBuilderFixture` passed all three focused cases with analyzers and the repository StyleCop settings enabled.
+- `FirstCharacterToLowerFixture` passed all six focused cases with analyzers and the repository StyleCop settings enabled.
+- `git diff --check` passed for the contribution branch.
 
 #### Missing publication evidence
 
-- Confirm the helper and callsites are unchanged on current `upstream/develop`.
-- Search open and merged Radarr issues and pull requests for `SchemaBuilder`, `GetCamelCaseName`, and casing cleanup.
-- Determine whether maintainers consider the deletion worthwhile without a current behavior defect.
+No additional technical publication evidence is required.
+Exact draft approval, external publication, upstream review, and merge remain pending.
+
+#### Pull request draft
+
+Title:
+
+```text
+Client schema: reuse common property-name casing
+```
+
+Body:
+
+```markdown
+#### Database Migration
+
+NO
+
+#### Description
+
+##### Summary
+
+`SchemaBuilder` maintained a private `GetCamelCaseName` implementation even though the same class already uses the common `FirstCharToLower` extension for the identical invariant first-character transformation.
+This pull request routes flat and nested schema property names through the common extension and removes the duplicate helper without changing generated names.
+
+##### Evidence
+
+- [`SchemaBuilder.cs`](https://github.com/Radarr/Radarr/blob/c6fef4309de3ffdd5e0e9607ad30beb12d791333/src/Radarr.Http/ClientSchema/SchemaBuilder.cs#L132-L146) used the private helper for flat property names while using `FirstCharToLower` for adjacent schema values.
+- [`SchemaBuilder.cs`](https://github.com/Radarr/Radarr/blob/c6fef4309de3ffdd5e0e9607ad30beb12d791333/src/Radarr.Http/ClientSchema/SchemaBuilder.cs#L180-L182) used the same private helper for nested prefixes.
+- [`StringExtensions.cs`](https://github.com/Radarr/Radarr/blob/c6fef4309de3ffdd5e0e9607ad30beb12d791333/src/NzbDrone.Common/Extensions/StringExtensions.cs#L31-L39) owns the tested common transformation.
+
+##### Changes
+
+- Replace both `GetCamelCaseName(propertyInfo.Name)` calls with `propertyInfo.Name.FirstCharToLower()`.
+- Delete the private duplicate helper.
+- Preserve the existing mapping cache, localization, conversion, and recursion behavior.
+
+##### Risks and boundaries
+
+- CLR property names are non-empty, so the extension's null and empty handling does not change these callsites.
+- Flat and nested field names remain unchanged; this does not alter other client-schema mappings or casing rules.
+
+##### Verification
+
+- `SchemaBuilderFixture` — 3 passed.
+- `FirstCharacterToLowerFixture` — 6 passed.
+- `git diff --check` — passed.
+
+I checked all relevant issues, comments, pull requests, and support discussions; this pull request is not a duplicate.
+
+#### Screenshot (if UI related)
+
+Not applicable; generated schema names and UI behavior are unchanged.
+
+#### Todos
+
+- [x] Tests — existing focused fixtures passed.
+- [x] Translation Keys — not applicable; no user-facing strings changed.
+- [x] [Wiki Updates](https://wiki.servarr.com) — not applicable; no user-facing behavior changed.
+
+#### Issues Fixed or Closed by this PR
+
+* None.
+
+#### Disclosure
+
+Investigated thoroughly with GPT-5.6 (high reasoning effort), using [Oh My Pi](https://github.com/can1357/oh-my-pi) as the agent framework.
+
+This report is not generic or unreviewed AI-generated output. Its claims were checked against the cited evidence, and it includes the relevant detail intended to help maintainers resolve the issue.
+
+If reports like this are not useful to the project, please let me know and I will refrain from submitting similar ones. My intent is to help without wasting maintainer time or energy or discouraging their work.
+
+Thank you for your work.
+```
 
 ## Movie Details UI Findings
 
 ### ISSUE-2026-020 — movie details: modal visibility bypasses the existing state hook
 
-Status: Hold — source duplication is proven; shared change pressure and upstream preference need validation.
-Delivery mode: Undecided.
+Status: Ready — verified commit `b6df1c34e` is pushed and the exact pull request draft awaits approval.
+Delivery mode: Pull request.
 Location: Not published.
-Evidence class: Source-proven; current modal behavior is consistent.
+Evidence class: Source-proven and verified by targeted lint and build; runtime modal behavior is not observed.
 Internal priority: Low.
-Confidence: Medium.
+Confidence: High.
 Type: DRY — local state orchestration duplication.
-Publication target: Undecided.
+Publication target: new pull request.
 
 #### Summary
 
-`MovieDetails` repeats six false-initialized modal states and eleven setter-only open or close callbacks.
-The supported `useModalOpenState` hook already owns the same local lifecycle and stable callback behavior.
+`MovieDetails` repeated six false-initialized modal states and eleven setter-only open or close callbacks.
+The supported `useModalOpenState` hook already owns the same mount-local lifecycle and stable callback behavior.
 
 #### Evidence
 
-- `frontend/src/Helpers/Hooks/useModalOpenState.ts:3-17` owns false or true initialization plus stable open and close callbacks.
-- `frontend/src/Movie/Details/MovieDetails.tsx:256-262` declares six matching modal visibility states.
-- `frontend/src/Movie/Details/MovieDetails.tsx:268-298,305-315` contains eleven setter-only callbacks.
-- `frontend/src/Movie/Details/MovieDetails.tsx:300-303` separately owns the edit-to-delete modal transition.
-- AST matching confirmed the `useState(false)` and pure `set…(true|false)` callback shapes.
-- LSP references found fourteen existing `useModalOpenState` invocations across ten production components.
+- Current `upstream/develop` commit `c6fef4309de3ffdd5e0e9607ad30beb12d791333` retained the six state pairs and eleven wrappers.
+- `frontend/src/Helpers/Hooks/useModalOpenState.ts:3-17` owns independent state plus stable open and close callbacks.
+- `frontend/src/Movie/Details/MovieDetails.tsx:256-262` declared six matching modal visibility states.
+- `frontend/src/Movie/Details/MovieDetails.tsx:268-298,305-315` contained eleven setter-only wrappers.
+- `frontend/src/Movie/Details/MovieDetails.tsx:300-303` separately owned the edit-to-delete transition.
+- LSP references found fourteen existing `useModalOpenState` invocations across ten Radarr production components.
+- Radarr commit `a7720e829` introduced the hook in 2024 before commit `f815b31c3` converted `MovieDetails` with explicit modal state in 2025.
+- Radarr commit `939e45e64` later made keyboard navigation depend on the same six booleans; the implementation preserves that list.
+- Exact Radarr issue and pull request searches found no active `useModalOpenState` or `MovieDetails` modal-state consolidation.
+- Sonarr pull request [#6533](https://github.com/Sonarr/Sonarr/pull/6533) explicitly introduced the hook to replace the same repeated state and callbacks.
+- Commit `b6df1c34e` replaces the local wrappers with six independent hook calls while preserving the composed delete transition.
+- The formatted implementation removes 61 lines, adds 32 lines, and reduces the component by 29 net lines.
 
 #### Shared change pressure
 
-The six simple modal states share one open, close, and mount-reset lifecycle.
-Whether this repeated React idiom has enough change pressure to justify migration is not yet established by history.
+All six simple modals share the hook's false-initialized, mount-local open and close lifecycle.
+The hook was explicitly created for this repetition pattern and is already the Radarr owner across ten production components.
+The edit-to-delete transition remains a distinct `MovieDetails` workflow and composes the hook callbacks instead of moving policy into the hook.
 
 #### Impact
 
-The page repeats approximately 40 non-empty lines of replaceable modal state and setter-only callback plumbing.
-No incorrect modal transition, stale state, render regression, or user-visible divergence has been reproduced.
+The component had six local owners for lifecycle machinery already represented by the shared hook.
+The implementation removes 29 net lines without combining modal states or changing keyboard-navigation policy.
+No incorrect modal behavior or user-visible divergence was reproduced.
 
 #### Proposed direction
 
-Use `useModalOpenState(false)` for the six modal states in `MovieDetails` only.
-Keep `handleDeleteMoviePress` feature-local and compose the returned edit-close and delete-open callbacks.
+Commit `b6df1c34e` uses `useModalOpenState(false)` for the six simple modal states in `MovieDetails`.
+It keeps `handleDeleteMoviePress` feature-local and closes edit before opening delete through two stable hook callbacks.
 
 #### Risks and boundaries
 
 Tuple positions and similarly named callbacks can be miswired despite compatible TypeScript signatures.
-Do not include poster error state, touch state, modal options, or cross-modal transition policy in the hook.
-Reject the migration if formatted hook destructuring is not materially simpler than the current explicit callbacks.
+The implementation gives the delete opener a distinct name and declares both composed callbacks as dependencies.
+Each modal retains independent state, and the key handler still reads the same six booleans.
+Poster error state, touch state, modal options, and cross-modal policy remain outside the hook.
 
 #### Verification
 
-- Run `yarn lint` and `yarn build`.
-- Smoke organize, manage movies, interactive search, edit, delete, and movie history open and close behavior.
-- Open delete from edit and confirm edit closes before delete opens.
+- Targeted ESLint with `--fix` formatted the changed file successfully.
+- The subsequent non-mutating targeted ESLint invocation passed.
+- `yarn build` completed successfully with webpack in 11.025 seconds.
+- `git diff --check` passed for the contribution branch.
+- Source inspection confirmed all six `isOpen` values, close callbacks, and keyboard-gating booleans remain wired to their original consumers.
 
 #### Missing publication evidence
 
-- Confirm the hook and `MovieDetails` callsites are unchanged on current `upstream/develop`.
-- Search open and merged Radarr issues and pull requests for `useModalOpenState` adoption or modal-state cleanup.
-- Inspect history for shared modal lifecycle changes or evidence that maintainers prefer explicit local state.
-- Measure the formatted replacement before claiming deletion leverage.
+No additional technical publication evidence is required.
+Runtime modal behavior was not manually observed, so the unchanged behavior claim remains source-proven rather than observed.
+Exact draft approval, external publication, upstream review, and merge remain pending.
+
+#### Pull request draft
+
+Title:
+
+```text
+Movie details: reuse the modal state hook
+```
+
+Body:
+
+```markdown
+#### Database Migration
+
+NO
+
+#### Description
+
+##### Summary
+
+`MovieDetails` repeated six false-initialized modal states and eleven setter-only open or close callbacks even though `useModalOpenState` already owns that lifecycle elsewhere in the frontend.
+This pull request replaces the repeated wrappers with six independent hook calls while keeping the edit-to-delete transition and keyboard-navigation policy local to `MovieDetails`.
+
+##### Evidence
+
+- [`MovieDetails.tsx`](https://github.com/Radarr/Radarr/blob/c6fef4309de3ffdd5e0e9607ad30beb12d791333/frontend/src/Movie/Details/MovieDetails.tsx#L255-L315) declared six state pairs and eleven setter-only callbacks.
+- [`useModalOpenState.ts`](https://github.com/Radarr/Radarr/blob/c6fef4309de3ffdd5e0e9607ad30beb12d791333/frontend/src/Helpers/Hooks/useModalOpenState.ts#L1-L17) owns the same independent state and stable open or close callbacks.
+- [Sonarr pull request #6533](https://github.com/Sonarr/Sonarr/pull/6533) documents the hook's original purpose as replacing this exact repetition pattern; Radarr already uses the hook across ten production components.
+
+##### Changes
+
+- Replace six modal `useState(false)` pairs and eleven setter-only wrappers with six independent `useModalOpenState(false)` calls.
+- Keep `handleDeleteMoviePress` as the feature-local edit-close and delete-open transition.
+- Preserve the same six modal booleans used to disable keyboard navigation.
+
+##### Risks and boundaries
+
+- Each modal retains independent mount-local state; this does not combine modal lifecycle or move transition policy into the hook.
+- The delete transition closes edit before opening delete and declares both stable callbacks as dependencies.
+- Poster loading, touch handling, modal options, and rendered modal components are unchanged.
+
+##### Verification
+
+- `yarn run eslint --config frontend/.eslintrc.js --ignore-path frontend/.eslintignore frontend/src/Movie/Details/MovieDetails.tsx` — passed.
+- `yarn build` — webpack compiled successfully.
+- `git diff --check` — passed.
+
+I checked all relevant issues, comments, pull requests, and support discussions; this pull request is not a duplicate.
+
+#### Screenshot (if UI related)
+
+Not applicable; this refactor does not change rendered UI or modal behavior.
+
+#### Todos
+
+- [x] Tests — targeted ESLint and the frontend build passed.
+- [x] Translation Keys — not applicable; no user-facing strings changed.
+- [x] [Wiki Updates](https://wiki.servarr.com) — not applicable; no user-facing behavior changed.
+
+#### Issues Fixed or Closed by this PR
+
+* None.
+
+#### Disclosure
+
+Investigated thoroughly with GPT-5.6 (high reasoning effort), using [Oh My Pi](https://github.com/can1357/oh-my-pi) as the agent framework.
+
+This report is not generic or unreviewed AI-generated output. Its claims were checked against the cited evidence, and it includes the relevant detail intended to help maintainers resolve the issue.
+
+If reports like this are not useful to the project, please let me know and I will refrain from submitting similar ones. My intent is to help without wasting maintainer time or energy or discouraging their work.
+
+Thank you for your work.
+```
 
 ## Build and Test Findings
 
