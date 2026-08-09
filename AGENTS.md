@@ -6,6 +6,24 @@ Radarr is a self-hosted movie collection manager and PVR for Usenet and BitTorre
 The repository combines a .NET 8 backend, an ASP.NET Core API and host, and a React/TypeScript frontend.
 It targets Windows, Linux, macOS, and Raspberry Pi-class Linux systems.
 
+## Fork & Upstream Contribution Intent
+
+- Official upstream: [Radarr/Radarr](https://github.com/Radarr/Radarr).
+- This checkout is the [MikeeI/Radarr](https://github.com/MikeeI/Radarr) fork, not an independently owned product.
+- The goal is to support upstream with evidence-backed, high-ROI issues and pull requests.
+- High ROI means meaningful user or maintainer value for limited implementation, regression, and review cost.
+- Prioritize small, well-scoped fixes with outsized benefit.
+  Easy performance wins are valuable, but research and contributions MUST NOT be limited to performance.
+- Also consider correctness, reliability, cross-platform behavior, build and test tooling, maintainability, APIs, and UI.
+- Apply `skill-maintainer-communication` before external issues, pull requests, reviews, comments, or discussions.
+  Search existing work first, follow upstream templates and disclosure rules, and avoid duplicate or low-evidence posts.
+- Apply `skill-git-commit-format` while respecting explicit upstream contribution and commit conventions.
+- Base upstream contribution branches on current `upstream/develop`.
+  Keep fork-only documentation, configuration, and personal commits out of upstream pull requests.
+- Reproduce the problem against current upstream, fix the root cause, and run the narrowest conclusive verification.
+- Publish one coherent change per pull request with concise evidence, impact, boundaries, and observed results.
+- Avoid speculative churn, broad cleanup, benchmark-free performance claims, and generic AI-generated submissions.
+
 ## Architecture & Data Flow
 
 - Process startup begins in `src/NzbDrone.Console/ConsoleApp.cs` or `src/NzbDrone/WindowsApp.cs`.
