@@ -48,7 +48,8 @@ Project-local code, manifests, contracts, requirements, and upstream contributio
 
 - At the start of every agent session, agents MUST read root `ISSUES-PRS.md` before repository work.
 - `ISSUES-PRS.md` is authoritative for finding IDs, delivery mode, status, evidence, and locations.
-- `FORMAT.md` is authoritative for research, drafting, implementation, approval, and publication.
+- `FORMAT.md` is authoritative for research, drafting, implementation boundaries, and publication format.
+- This file exclusively owns which GitHub actions require user approval.
 - Before adding a finding, search every ledger entry and update an existing matching root cause.
 - New findings MUST use the global `Next finding ID` value and increment it in the same edit.
 - Finding IDs use `ISSUE-YYYY-NNN` and are permanent.
@@ -63,10 +64,18 @@ Project-local code, manifests, contracts, requirements, and upstream contributio
 - Issue mode MUST NOT implement the finding unless the user separately authorizes a fix.
 - Pull request mode MAY implement only the recorded scope after research resolves callers and failure modes.
 - Pull request work MUST verify behavior, commit, push, and reach Ready before external publication.
-- Show the exact issue, comment, or pull request draft before publication.
-- Publish externally only after the user approves the exact draft and target.
+- Show the exact draft and target before publishing an issue or pull request to official upstream.
+- Publish an official-upstream issue or pull request only after the user approves the exact draft and target.
 - Record the final external URL in `Location` immediately after publication.
 - Keep `FORMAT.md`, `ISSUES-PRS.md`, and fork-only `AGENTS.md` changes out of upstream pull requests.
+
+### GitHub approval scope
+
+Only publishing an issue or pull request to official upstream is approval-gated.
+Before either action, read `CONTRIBUTING.md` and explain its applicable contribution policy.
+The human must understand, review, and own every changed line and every submission statement.
+Commits, pushes, fork writes, and all other GitHub actions are preauthorized.
+Execute them automatically after each coherent verified change and never ask for confirmation.
 
 ## Architecture & Data Flow
 
