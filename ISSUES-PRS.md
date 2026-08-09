@@ -1240,7 +1240,7 @@ Upstream review and merge remain pending.
 Status: Published.
 Delivery mode: Pull request.
 Location: https://github.com/Radarr/Radarr/pull/11604
-Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Evidence class: Source-proven with focused verification and controlled microbenchmarking; production impact is not measured.
 Internal priority: High.
 Confidence: High.
 Type: Performance — result-linking algorithm.
@@ -1258,6 +1258,10 @@ The grouped result sets already share `MovieId`, so one request-local index can 
 - Pull request commit `30131bc9f` builds one dictionary and uses `TryGetValue` for each movie.
 - `MovieStatisticsFixture` passed all three focused cases after the change.
 - `git diff --check` passed for the changed file.
+- A .NET 8.0.29 Release microbenchmark used three warmups and 15 interleaved samples on the exact pre/post loop bodies.
+- With 5,000 movies and 4,000 shuffled file rows, median elapsed time fell from 96.0968 ms to 0.1996 ms (99.79%).
+- Median current-thread managed allocations fell from 640,080 to 113,584 bytes (82.25%); checksum `148567209` matched.
+- Baseline and candidate elapsed-time coefficients of variation were 2.11% and 20.84%; the candidate ran below one millisecond.
 
 #### Shared change pressure
 
@@ -1267,7 +1271,8 @@ Every full-library and ID-scoped statistics caller depends on the same linking r
 #### Impact
 
 The source-proven linking cost changes from O(N × F) scans to O(N + F) indexing and lookups.
-No wall-clock benchmark or production latency reduction has been measured.
+The controlled synthetic workload measured a 99.79% median elapsed-time reduction for the isolated linking algorithm.
+No API endpoint benchmark or production latency reduction has been measured.
 
 #### Proposed direction
 
@@ -1283,11 +1288,12 @@ Keep duplicate-key failure visible because the SQL grouping is expected to retur
 
 - Run `MovieStatisticsFixture` for movies with and without files.
 - Compare every returned `MovieStatistics` field before and after the algorithm change.
-- Benchmark representative library sizes before claiming user-visible latency improvement.
+- The controlled microbenchmark passed the checksum guardrail and the predefined 20% meaningful-improvement threshold.
+- Benchmark a representative `/api/v3/movie` response before claiming production latency improvement.
 
 #### Missing publication evidence
 
-A representative runtime benchmark remains missing.
+An end-to-end API or production workload benchmark remains missing.
 Upstream review and merge remain pending.
 
 ### ISSUE-2026-023 — queue API: bulk removal rebuilds pending lookup for every ID
@@ -1295,7 +1301,7 @@ Upstream review and merge remain pending.
 Status: Published.
 Delivery mode: Pull request.
 Location: https://github.com/Radarr/Radarr/pull/11605
-Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Evidence class: Source-proven with focused verification and controlled microbenchmarking; production impact is not measured.
 Internal priority: Medium.
 Confidence: High.
 Type: Performance — request orchestration.
@@ -1314,6 +1320,10 @@ Each lookup rebuilt and hydrated the complete pending queue before the controlle
 - `Radarr.Api.V3` built successfully with the change.
 - `PendingReleaseServiceFixture` passed two tests and `QueueFixture` passed two integration tests.
 - `git diff --check` passed for the changed file.
+- A .NET 8.0.29 Release microbenchmark used three warmups and 15 interleaved samples with 1,000 synthetic pending items.
+- For 250 selected IDs, median elapsed time fell from 8.2230 ms to 0.0691 ms (99.16%).
+- Median current-thread managed allocations fell from 48,048,136 to 225,208 bytes (99.53%); checksum `62750` matched.
+- Baseline and candidate elapsed-time coefficients of variation were 6.00% and 4.79%.
 
 #### Shared change pressure
 
@@ -1324,7 +1334,8 @@ That classification has one request-level reason to build and retain a pending l
 
 The initial pending classification changes from B complete queue builds to one build plus B dictionary lookups.
 `RemovePendingQueueItems` can still rebuild pending data for each actual pending removal.
-No wall-clock benchmark or production latency reduction has been measured.
+The isolated classification benchmark measured a 99.16% median elapsed-time reduction.
+It excludes pending-queue hydration and removal, so no request or production latency reduction has been measured.
 
 #### Proposed direction
 
@@ -1341,11 +1352,12 @@ Do not apply the snapshot model to bulk grabs, where each download may change st
 - Build `Radarr.Api.V3`.
 - Run `PendingReleaseServiceFixture` and `QueueFixture`.
 - Exercise mixed pending, tracked, duplicate, and unknown IDs while comparing removals and blocklist effects.
-- Measure requests with increasing selected-ID and pending-queue counts before claiming latency improvement.
+- The controlled microbenchmark passed the checksum guardrail and the predefined 20% meaningful-improvement threshold.
+- Benchmark real requests with increasing selected-ID and pending-queue counts before claiming production latency improvement.
 
 #### Missing publication evidence
 
-A representative bulk-removal benchmark remains missing.
+An end-to-end bulk-removal benchmark with real pending-queue hydration remains missing.
 Upstream review and merge remain pending.
 
 ### ISSUE-2026-024 — movie editor: bulk notifications repeat resource data queries
@@ -1353,7 +1365,7 @@ Upstream review and merge remain pending.
 Status: Published.
 Delivery mode: Pull request.
 Location: https://github.com/Radarr/Radarr/pull/11606
-Evidence class: Source-proven with observed focused verification; runtime impact is not measured.
+Evidence class: Source-proven with focused verification and controlled query microbenchmarking; production impact is not measured.
 Internal priority: High.
 Confidence: High.
 Type: Performance — resource mapping orchestration.
@@ -1372,6 +1384,11 @@ That path issued one translation query and two statistics queries for every edit
 - `MovieTranslationService.cs:29-32` delegated each metadata translation lookup to its repository.
 - Pull request commit `384a90759` adds ID-scoped batch methods and one batch resource mapper.
 - `Radarr.Api.V3` built successfully, `MovieStatisticsFixture` passed three tests, and `MovieEditorFixture` passed.
+- A .NET 8.0.29 Release microbenchmark used three warmups and 15 interleaved samples against warm in-memory SQLite.
+- With 10,000 indexed rows and 250 edited IDs, the baseline ran 750 scalar queries and the candidate ran three `IN` queries.
+- Median elapsed time fell from 7.2449 ms to 6.8647 ms (5.25%), below the predefined 20% meaningful-improvement threshold.
+- Median current-thread managed allocations fell from 948,200 to 190,176 bytes (79.94%); checksum `1179520500` matched.
+- Baseline and candidate elapsed-time coefficients of variation were 5.72% and 7.08%.
 
 #### Shared change pressure
 
@@ -1382,7 +1399,9 @@ The event collection provides one bounded set of IDs for loading that shared dat
 
 The source path changes from N translation plus 2N statistics queries to one translation plus two statistics queries.
 Root-folder records are also loaded once per event.
-No SQL trace, wall-clock benchmark, or production latency reduction has been measured.
+The controlled in-memory query benchmark measured only a 5.25% median elapsed-time reduction, below the acceptance threshold.
+It excludes row materialization, controller mapping, SignalR, disk I/O, and connection contention.
+No production SQL trace or production latency reduction has been measured.
 
 #### Proposed direction
 
@@ -1400,9 +1419,10 @@ Rebase the statistics repository overlap if pull request #11604 merges first.
 - Build `Radarr.Api.V3`.
 - Run `MovieStatisticsFixture` and the `MovieEditorFixture` integration test.
 - Compare emitted resources and SignalR broadcast order for one and multiple edited movies.
-- Count SQL queries and benchmark representative bulk sizes before claiming user-visible latency improvement.
+- The controlled query benchmark passed the checksum guardrail but not the predefined 20% meaningful-improvement threshold.
+- Count production SQL queries and benchmark the end-to-end bulk-edit path before claiming user-visible latency improvement.
 
 #### Missing publication evidence
 
-A SQL trace and representative runtime benchmark remain missing.
+A production SQL trace and end-to-end bulk-edit benchmark remain missing.
 Upstream review, merge, and possible rebase after pull request #11604 remain pending.
