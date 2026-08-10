@@ -1,494 +1,302 @@
-# GitHub Issue, Comment, and Pull Request Format
+# Issue, Comment, and Pull Request Format
 
 ## Authority
 
-This file is the single source of truth for preparing Radarr issues, comments, and pull requests.
-`ISSUES-PRS.md` is the sole source of truth for finding IDs, delivery mode, lifecycle status, evidence, and locations.
+`AGENTS.md` owns project identity, fork intent, branch roles, repository rules, and approval scope.
+`ISSUES.md` owns `Next finding ID` and provides the compact overview of every finding.
+Each `issues/ISSUE-NNN.md` is authoritative for that finding's complete current state and evidence.
+`skill-fork-contribution-tracking` owns the workflow connecting these files and upstream contribution work.
+`skill-maintainer-communication` owns external research quality, tone, disclosure, and publication checks.
+`skill-semantic-compression-3-0` owns meaning-preserving compression of tracking content.
+Current upstream contribution guides, forms, and templates override the generic external shapes below.
 
-- Investigate first, then let the user choose Issue or Pull request for each finding.
-- Default to proposal-only mode until the user explicitly selects a delivery mode and exact target.
-- Issue mode reports the finding without implementing it unless the user separately requests a fix.
-- Pull request mode authorizes scoped implementation, verification, commit, push, and PR preparation.
-- Show every external issue, comment, and pull request draft to the user before publication.
-- Publish externally only after the user explicitly approves the exact draft and target.
-- Write GitHub issues and comments in friendly, concise English.
-- Communicate with the user in the language of the surrounding conversation.
-- Apply `skill-maintainer-communication` before drafting or publishing external communication.
-- Verify source claims against current `upstream/develop`, not only the fork branch.
+- Investigate before drafting or implementing.
+- Let the user choose Report or Pull request mode.
+- Report mode permits issues and comments but no source implementation.
+- Pull request mode authorizes only the implementation scope recorded for the finding.
+- Apply the contribution decision tree below; never treat its order as publication authorization.
+- Show the exact current external draft and target before publication.
+- Publish externally only after the user approves that exact draft and target.
+- Verify source claims against the current canonical upstream branch.
+- Keep fork-only tracking content out of upstream contribution diffs.
 
-## Finding IDs and Duplicate Prevention
+## Evidence vocabulary
 
-- Every ledger entry has one permanent ID in the form `ISSUE-YYYY-NNN`.
-- `YYYY` is the UTC year first recorded; `NNN` is that year's sequence with at least three digits.
-- `Next finding ID: ISSUE-YYYY-NNN` is the only allocator and MUST name the next unused ID.
-- Immediately before adding a finding, re-read the full ledger from one current snapshot.
-- Search titles, summaries, symbols, locations, and root causes for an existing owner.
-- If the same root cause exists, update that entry and never allocate a duplicate.
-- For a new root cause, assign the allocator value on its first Hold or Drafted entry.
-- Increment the allocator in the same edit.
-- The ledger check does not replace upstream issue, pull request, discussion, and sibling-project searches.
-- Never reuse, renumber, or scope IDs by subsystem, status, session, or finding family.
-- IDs persist through Hold, Drafted, Published, Closed, and Rejected states.
-- External numbers and URLs belong in `Location` and never replace the internal ID.
-- At the first finding of a UTC year, start `ISSUE-YYYY-001` and never alter older IDs.
-- Entry headings use `### ISSUE-YYYY-NNN — <area>: <specific title>`.
+Use evidence labels at the claim they qualify:
 
-## Ledger Entry Contract
+- `[O]` Observed: reproduced behavior with command, version, environment, and result.
+- `[S]` Source-proven: current control flow, API ownership, or deterministic data flow proves the claim.
+- `[A]` Assumed: an unverified premise is required by the claim.
+- `[N]` Not measured: performance, resource, frequency, or user impact lacks measurement.
 
-Every `ISSUES-PRS.md` entry MUST contain these fields:
+Never use one entry-wide label to upgrade weaker claims.
+Never convert `[S]` behavior into `[O]` impact.
+Preserve exact paths, symbols, commands, outputs, URLs, revisions, dates, and external drafts.
 
-- `Status`: Hold, Drafted, Implementing, Ready, Published, Closed, or Rejected.
-- `Delivery mode`: Issue, Pull request, or Undecided.
-- `Location`: the external URL or `Not published.`.
-- `Evidence class`: Observed, Source-proven, Assumed, Not measured, or a precise combination.
-- `Internal priority`: High, Medium, or Low for local ordering only.
-- `Confidence`: High, Medium, or Low based on evidence strength, not impact.
-- `Type`: the duplicated decision, algorithm, mapping, validation, error, output, structure, or orchestration family.
-- `Publication target`: new issue, existing issue comment, new pull request, pull request comment, or Undecided.
-- `Summary`: the concrete root cause and affected behavior.
-- `Evidence`: exact paths, lines, symbols, commands, outputs, history, or API contracts.
-- `Shared change pressure`: why the copies have one reason to change.
-- `Impact`: observed impact, source-proven invariant, or an explicit not-measured statement.
-- `Proposed direction`: the smallest consolidation that could remove repeated decision ownership.
-- `Risks and boundaries`: behavior that must remain distinct and abstraction costs to avoid.
-- `Verification`: the narrowest checks that would prove the proposed contract.
-- `Missing publication evidence`: prior-art, reproduction, benchmark, or maintainer context still required.
+## Finding IDs and duplicate prevention
 
-Internal priority and confidence MUST NOT be copied into upstream communication.
-A ledger entry may be detailed while an upstream report remains concise.
+- IDs use `ISSUE-NNN`, start at `ISSUE-001`, have at least three digits, and remain permanent.
+- `Next finding ID: ISSUE-NNN` in `ISSUES.md` is the only allocator.
+- Re-read the complete current `ISSUES.md` immediately before allocating.
+- Search IDs, titles, symptoms, root causes, symbols, locations, and proposed owners across `issues/`.
+- Read every plausible matching issue record completely.
+- Update the existing record when it already owns the root cause.
+- Allocate the current ID, create its issue file, add its index row, and increment the allocator in one change.
+- Never reuse, renumber, or create subsystem-, status-, session-, or contribution-specific sequences.
+- External numbers and URLs belong in `Location`; they never replace the internal ID.
 
-## Lifecycle States
+Issue headings and filenames use:
+
+```text
+issues/ISSUE-NNN.md
+# ISSUE-NNN — <area>: <specific problem>
+```
+
+## `ISSUES.md` projection
+
+`ISSUES.md` provides overview, not the complete research record.
+Active rows project ID, title, State, Mode, Target, Priority, `Resume/Index`, and Location.
+Terminal rows project ID, title, State, Mode, Target, Priority, Disposition Outcome, and Location.
+
+The issue file is authoritative when a row disagrees with it.
+Correct both in the same task; never leave a known projection mismatch.
+Move terminal findings to the terminal table without changing their ID or file.
+
+## Issue record contract
+
+Every issue file contains these fields in this order:
+
+```text
+State: Hold | Drafted | Implementing | Ready | Published | Closed | Rejected
+Mode: Report | Pull request | Undecided
+Target: New issue | Issue comment | New pull request | Pull request comment | Undecided
+Location: <exact external URL | Not published.>
+Priority: High | Medium | Low
+Confidence: High | Medium | Low
+Type: <correctness | reliability | performance | maintainability | API | UI | build | test | other exact family>
+Created: <YYYY-MM-DD>
+Updated: <YYYY-MM-DD>
+Source: `upstream/<branch>@<commit>`
+```
+
+Every issue file contains these sections:
+
+- `Root`: one cause and the behavior it owns.
+- `Reach and impact`: affected callers, users, states, frequency, and honest impact boundary.
+- `Evidence`: exact source, reproduction, history, command, result, contract, or external evidence.
+- `Prior art`: search coverage, relevant candidates, classifications, gaps, and target fit.
+- `Direction`: smallest complete correction or ownership change.
+- `Bounds`: behavior to preserve, compatibility limits, adoption cost, and excluded scope.
+- `Verification`: narrowest checks that prove the proposed or implemented contract.
+- `Missing`: exact publication evidence still unresolved, or `None.`.
+- `Resume`: one next action and one observable completion condition, or `None.` for terminal work.
+
+Use conditional sections only when applicable:
+
+- `Bug reproduction` for an observed user-visible bug.
+- `Performance evidence` for latency, throughput, allocation, I/O, or resource claims.
+- `Shared change pressure` for duplication or ownership findings.
+- `API and compatibility` for public, persisted, protocol, or migration boundaries.
+- `Implementation` while Pull request mode is Implementing, Ready, Published, or Closed.
+- `Draft` when an exact external issue, comment, or pull request draft exists.
+- `Disposition` when upstream resolves, rejects, supersedes, merges, or closes the contribution.
+
+## Lifecycle states
 
 ### Hold
 
-Use Hold when any required publication evidence is missing.
-Hold is mandatory when the finding is source-only, prior-art research is incomplete, or consolidation cost is not yet justified.
+Use Hold while any required publication evidence is missing.
+Source-only claims, incomplete prior-art research, stale currentness, unverified reach, and unmeasured impact remain Hold.
+`Missing` names every publication blocker; `Resume` names the single next action.
 
 ### Drafted
 
-Use Drafted only after research is complete and an exact issue or pull request plan and target exist.
-A Drafted entry remains unpublished until the user approves its delivery mode, exact draft, and target.
+Use Drafted only after research, Mode, Target, and the exact external Draft are complete.
+Drafted does not authorize publication.
+Report mode normally moves from Drafted to Published after approved publication.
+Pull request mode normally moves from Drafted to Implementing.
 
 ### Implementing
 
-Use Implementing only for user-selected Pull request mode while the scoped fix is in progress.
-Record the branch and verification state in the entry without replacing `Location`.
+Use Implementing only for user-selected Pull request mode while the bounded source change is in progress.
+Record branch, base revision, scope, commit state, push state, and focused checks under `Implementation`.
 
 ### Ready
 
-Use Ready when a selected pull request change is implemented, verified, committed, pushed, and ready to publish.
+Use Ready when the source change is complete, verified, committed, pushed, and ready for an upstream pull request.
+The exact pull request Draft and Target must already exist.
+Ready does not authorize publication.
 
 ### Published
 
-Use Published only after successful external publication.
-Record the exact issue, comment, or pull request URL in `Location` immediately.
+Use Published only after an observable external issue, comment, or pull request exists.
+Record its exact URL in `Location` immediately.
+Preserve the exact published text under `Draft` or label a distinct `Published text` block when publication changed it.
 
 ### Closed
 
-Use Closed when the external report or underlying problem is resolved, declined, superseded, or confirmed duplicate.
-Record the disposition without rewriting the historical finding ID.
+Use Closed when the external contribution or underlying problem reaches an observable terminal outcome.
+Record outcome and evidence under `Disposition`; preserve the ID, history, exact location, and published text.
 
 ### Rejected
 
-Use Rejected when investigation disproves the root cause or shows that consolidation is worse than the duplication.
-Keep the evidence explaining the rejection so the same false positive is not rediscovered.
+Use Rejected when investigation disproves the root cause or shows that the correction costs more than the evidenced problem.
+Record the rejection evidence and retain it to prevent rediscovery.
 
-## Required Research
+## Required research
 
-Before drafting anything:
+Before drafting or implementing:
 
-1. Read `ISSUES-PRS.md` and use its current finding ID, lifecycle status, target, and location.
-2. Confirm that no ledger entry already owns the same symptom or root cause.
-3. Read current upstream contribution guidance and the applicable issue template.
-4. Search open and closed Radarr issues for the symptom, root cause, subsystem, and relevant symbols.
-5. Search open and merged Radarr pull requests for changes that own or introduced the relevant code.
-6. Search relevant support discussions when they may contain reproduction or design context.
-7. Search Sonarr issues, pull requests, code, and history when shared lineage creates a credible research lead.
-8. Read every plausible issue, comment, pull request, review, discussion, and current diff in full.
-9. Verify source claims against current `upstream/develop` and pinned dependency contracts.
-10. Reproduce user-visible behavior when the report would claim a bug rather than a source invariant.
-11. Benchmark performance or allocation impact before claiming meaningful performance cost.
-12. Record which effects are Observed, Source-proven, Assumed, or Not measured.
-13. Decide whether a new issue, issue comment, pull request comment, or Hold is the correct target.
+1. Read `AGENTS.md`, `FORMAT.md`, the complete current `ISSUES.md`, and the selected issue record.
+2. Confirm that no issue record owns the same observable problem or root cause.
+3. Apply the complete current research contract from `skill-maintainer-communication`.
+4. Record canonical upstream revision, search coverage, gaps, material candidates, classification, and target fit.
+5. Verify source claims against canonical upstream, not only a personal or contribution branch.
+6. Reproduce user-visible bugs before claiming `[O]` behavior.
+7. Measure representative workloads before claiming meaningful performance value.
+8. Inspect callers, compatibility, persistence, lifecycle, failure modes, and verification seams.
+9. Label every material claim `[O]`, `[S]`, `[A]`, or `[N]` at its point of use.
+10. Apply the contribution decision tree within the user's selected Mode.
 
 A search result is only a candidate target.
-A matching symbol, subsystem, or symptom does not prove ownership of the same root cause.
-Sibling-project behavior is research evidence only and never proves Radarr behavior.
+A matching symbol, subsystem, or symptom does not establish common ownership.
+Sibling-project behavior is a research lead and never proves target-project behavior.
+Unread or unavailable plausible prior art keeps the finding on Hold.
 
-## DRY Finding Contract
+## Finding quality gates
 
-A DRY finding requires all of the following:
+A finding survives only when all applicable gates pass:
 
-- At least two live copies implement the same decision, rule, algorithm, mapping, or workflow.
-- The copies share one realistic reason to change.
-- A plausible maintenance path can change one copy without the others.
-- Consolidation is simpler than keeping the copies synchronized.
-- The proposed owner has one clear responsibility and preserves required contextual differences.
+- Current pain, risk, inconsistency, or repeated maintenance pressure is evidence-backed.
+- One coherent root cause explains the reported behavior.
+- Affected callers, users, states, or workflows are bounded and reachable.
+- Existing capability does not already solve the problem.
+- The proposed direction is smaller than the work, risk, or ambiguity it removes.
+- Compatibility, migration, persistence, lifecycle, and verification costs are explicit.
+- One focused observable check can verify the proposed contract.
+- Source evidence is not inflated into observed user harm.
 
-Record these candidate-strength factors:
+Reject findings based only on aesthetics, names, comments, TODOs, clone output, or generic best practice.
+Reject broad cleanup, architecture campaigns, unmeasured performance claims, and speculative future use.
+Use one issue record per independent root cause.
 
-- copy count and exact locations
-- identical or changed-token distance
-- shared owner and bounded context
-- caller or consumer overlap
-- change-history evidence
-- current divergence, if any
-- correctness or maintenance risk
-- abstraction cost and coupling risk
-- focused verification path
+## Conditional evidence
 
-Clone detectors, text search, AST matches, and similar names only produce candidates.
-They never prove shared change pressure or justify an abstraction by themselves.
+### Bug reproduction
 
-Reject these patterns unless independent evidence establishes shared ownership:
+Observed bug claims require:
 
-- framework wiring, imports, annotations, logging, or generated structure
-- DTO mirrors required by transport or persistence boundaries
-- provider adapters whose external contracts evolve independently
-- small obvious idioms with no realistic divergence cost
-- tests, fixtures, mocks, migrations, generated code, vendored code, and archived code
-- similar error handling with different recovery or diagnostic ownership
-- abstractions that require broad mode flags, render-prop matrices, or pass-through wrappers
+```text
+Environment: <version, platform, deployment, relevant configuration>
+Reproduction: <minimal deterministic steps>
+Actual [O]: <observed result>
+Expected: <contract-backed expected result>
+```
 
-Prefer deleting weaker copies or extracting a pure shared decision over adding inheritance or a generic framework.
+Do not use a bug form for source-only maintainability concerns without reproduced behavior.
 
-## Issue, Comment, or Pull Request Decision
+### Performance evidence
 
-Use this decision order for every finding, then follow the user's selected delivery mode.
+Meaningful performance claims require:
 
-### Comment on an existing open issue
+```text
+Workload: <representative input and environment>
+Baseline [O]: <command, measurements, and variance>
+Candidate [O]: <command, measurements, and variance>
+Guard [O]: <correctness-equivalence result>
+Boundary [N|O]: <end-to-end impact and what remains unmeasured>
+```
 
-Comment when all of the following are true:
+No representative measurement means no meaningful performance claim.
 
-- The issue describes the same observable problem or root cause.
-- The new information materially advances diagnosis, evidence, reproduction, or resolution.
-- The comment will not redirect the issue to an unrelated maintenance or architecture topic.
+### Shared change pressure
 
-Do not comment merely because the same feature, error string, or API appears.
-Do not hijack an issue whose actual cause differs.
+Duplication or ownership findings require:
 
-### Comment on an existing open pull request
+```text
+Copies [S]: <count and exact live owners>
+Pressure [S]: <one realistic reason the copies change together>
+Drift [O|S|N]: <current divergence or honest absence>
+Owner: <smallest coherent proposed owner>
+Cost: <coupling and abstraction boundary>
+```
 
-Comment when all of the following are true:
+Clone detectors, AST matches, text similarity, and shared names produce candidates only.
+Framework wiring, DTO mirrors, provider boundaries, fixtures, migrations, generated code, and idioms are not findings by default.
+Consolidation must be simpler than synchronized explicit code.
 
-- The pull request changes the exact lifecycle, function, invariant, or owner involved.
-- The finding identifies an actionable correctness, ownership, or regression gap in the current diff.
-- The comment fits the current scope or is explicitly marked as an optional follow-up.
+### API and compatibility
 
-Do not ask the author to absorb unrelated cleanup.
-State explicitly when no scope expansion is requested.
-Do not create a competing pull request unless the user explicitly selects Pull request mode for this finding.
+Public, persisted, protocol, or migration changes require:
 
-### Open a new issue
+```text
+Callers [S]: <affected consumers>
+Contract [S|O]: <current invariant>
+Compatibility: <behavior that must remain>
+Migration: <required action or None.>
+```
 
-Open a new issue when any of the following is true:
+## Contribution decision and target selection
 
-- No open issue or pull request owns the same root cause.
-- Existing matches are closed, historical, tangential, or based on a different cause.
-- The finding needs durable tracking beyond a temporary pull request discussion.
-- A merged pull request provides relevant history but no active discussion target.
+Apply this decision tree:
 
-Link relevant historical issues and pull requests without reopening or hijacking them.
+1. Recommend a focused pull request when its implementation gate passes.
+2. Otherwise recommend a comment when an existing thread owns the same problem or root cause.
+3. Otherwise recommend a new issue when durable maintainer discussion is useful.
+4. Otherwise keep the finding on Hold.
+
+The decision recommends a shape; the user still selects Mode and approves publication.
+
+### Focused pull request
+
+The implementation gate requires:
+
+- Pull request mode selected by the user;
+- verified root cause, callers, failure modes, compatibility boundary, and bounded fix;
+- no active implementation already owning the correction;
+- focused checks covering every changed contract; and
+- a contribution diff without fork-only tracking content.
+
+A pull request may resolve or materially advance an existing issue without a duplicate issue.
+
+### Existing issue comment
+
+Comment only when the thread owns the same problem or root cause and new evidence advances diagnosis or resolution.
+A useful comment adds a fact, reproduction, source anchor, measurement, verified fix, or necessary scoped question.
+Similar symptoms alone do not justify a comment.
+Use a distinct record for a distinct root cause.
+
+### Existing pull request comment
+
+Comment only when the current diff changes the exact lifecycle, function, invariant, or owner involved.
+Add actionable evidence and state when it does not request scope expansion.
+Never redirect an unrelated pull request.
+
+### New issue
+
+Open a new issue only when no thread owns the same problem or root cause and durable discussion is useful.
 Use one issue per independent root cause.
 
-### Prepare a new pull request
+### Hold without publication
 
-Prepare a pull request when all of the following are true:
+Keep Hold while currentness, reach, prior art, impact, target, or correction value remains unresolved.
+State the exact gap in `Missing` and the next bounded action in `Resume`.
 
-- The user explicitly selects Pull request mode for this finding.
-- The root cause, callers, failure modes, and required behavior are verified against current `upstream/develop`.
-- The fix is smaller and easier to review than leaving the duplicated decision in place.
-- Existing issues and pull requests do not already contain an active competing implementation.
-- A focused local check can prove every changed observable contract.
+## Resume contract
 
-Base the contribution branch on current `upstream/develop`.
-Keep fork-only documentation, ledgers, configuration, and personal commits out of the upstream pull request.
-Use one coherent root cause per pull request.
-Record implementation, verification, commit, push, and final PR location in the same ledger entry.
-
-### Hold the finding without reporting it
-
-Do not publish when any of the following is true:
-
-- Reachability, root cause, currentness, or consolidation value is unverified.
-- The claim is only a clone or static pattern without realistic change pressure.
-- The proposed target is merely similar rather than directly relevant.
-- Existing discussion already contains the same evidence.
-- The only support is speculative severity or unmeasured production impact.
-- The suggested abstraction may cost more than synchronized explicit code.
-
-Keep the detailed ledger entry and state exactly which evidence is missing.
-
-### Ask the user
-
-Use the interactive ask mechanism when:
-
-- Two external targets are materially plausible and choosing one risks thread hijacking.
-- Issue, comment, or pull request has meaningful visibility, ownership, or implementation trade-offs.
-- The user has not selected Issue or Pull request delivery mode.
-- Required reproduction data, disclosure text, implementation scope, or publication scope is missing.
-- Publication is requested and the exact draft has not been approved.
-
-Do not ask about the external target within an already selected mode when repository and upstream research make it clear.
-Recommend the safest target when presenting a choice within that selected mode.
-
-## Evidence Contract
-
-Every report must label its evidence honestly.
-
-- Observed: reproduced behavior with command, version, environment, and output.
-- Source-proven: current control flow, API ownership, or deterministic data flow proves the invariant.
-- Assumed: a premise required by the claim has not been verified.
-- Not measured: latency, throughput, allocation, resource growth, or user impact lacks measurement.
-
-Rules:
-
-- Never convert a source-proven invariant into observed user impact.
-- Never claim a current functional divergence when only maintenance risk is established.
-- Never call a repeated block a DRY violation without proving shared change pressure.
-- Never claim performance value without representative measurement.
-- Never use internal priority or confidence labels in upstream communication.
-- Use exact `path:line`, symbol, field, error, API, and commit names where they disambiguate the claim.
-- Link issues and pull requests when they establish design intent or historical ownership.
-- State when saved-state, runtime, UI, and API effects differ.
-
-## Duplicate-Search Statement
-
-Every proposed report must include the applicable exact statement after its question and before involvement text.
-
-For a new issue:
+Every nonterminal record contains one index projection and one current continuation action:
 
 ```text
-I checked all relevant issues, comments, pull requests, and support discussions; this report is not a duplicate.
+Index: <2–6 word action summary>
+Next: <single bounded action>
+Done when: <observable evidence that completes it>
 ```
 
-For an existing issue or pull request comment:
+`ISSUES.md/Next` must equal `Resume/Index` exactly.
+Replace `Resume` after completing the action; do not accumulate a task log.
+Re-check the source and external target before relying on a stale Resume action.
+Terminal records use `Index: —`, `Next: None.`, and `Done when: None.`.
 
-```text
-I checked all relevant issues, comments, pull requests, and support discussions; this evidence is not already reported.
-```
+## Draft contract
 
-Make this confirmation only after completing the required research and reading every plausible candidate in full.
-If a plausible candidate is unavailable or unread, keep the finding on Hold.
-
-## Tone Contract
-
-- Start with appreciation when commenting on another contributor's work.
-- Use neutral phrases such as `I noticed`, `I may be missing context`, and `Would it make sense`.
-- Describe code behavior, not author intent or competence.
-- Ask one concrete question when maintainer input is needed.
-- Avoid blame, demands, alarmism, sarcasm, and rhetorical severity.
-- Keep one root cause and one requested decision per report.
-- Do not tag maintainers or previous authors unless they already participate or the user explicitly approves it.
-- State the selected involvement clearly: report-only for Issue mode or scoped implementation for Pull request mode.
-
-## New Issue Format
-
-Use the official GitHub issue form when it requires named fields.
-Map the content below into the closest fields instead of fighting the form.
-
-### Title
-
-```text
-<area>: <specific observed or source-proven problem>
-```
-
-Title rules:
-
-- Name the affected area, such as `datastore`, `indexers`, or `frontend`.
-- State the concrete problem rather than the proposed implementation.
-- Avoid severity words, speculation, and generic titles such as `code duplication`.
-
-### Body
-
-```markdown
-## Summary
-
-<One concise paragraph describing the observed or source-proven problem.>
-
-## Evidence
-
-- `<path:line>`: <specific control-flow, mapping, lifecycle, or ownership evidence>.
-- <Relevant reproduction, command output, commit, issue, or pull request link>.
-
-## Duplication topology
-
-- Copies: <count and exact owners>.
-- Shared change pressure: <one reason these copies change together>.
-- Current divergence: <observed or source-proven difference, or none established>.
-
-## Impact
-
-<Observed impact with measurement, or an explicit statement that user impact is not measured.>
-
-## Proposed direction
-
-<Smallest ownership change that removes repeated decision work without hiding contextual differences.>
-
-## Risks and boundaries
-
-<Behavior that must remain distinct and abstraction costs to avoid.>
-
-## Verification
-
-- <Narrow existing test, reproduction, review, or search proving the changed contract>.
-
-## Question
-
-<One concrete question about ownership, expected behavior, or preferred direction.>
-
-I checked all relevant issues, comments, pull requests, and support discussions; this report is not a duplicate.
-
-## Involvement
-
-I am reporting this finding only and am not currently proposing a pull request.
-```
-
-### Bug form additions
-
-When using a bug form, include every applicable required field:
-
-- latest tested Radarr version and branch
-- operating system and deployment type
-- database backend when relevant
-- exact configuration boundary with credentials preserved only where the form allows
-- exact actions and deterministic reproduction steps
-- debug or trace logs relevant to the failure
-- expected and actual behavior
-
-Do not use a bug form for a source-only maintainability finding without reproduced behavior.
-
-### Enhancement form additions
-
-Use an enhancement or maintenance issue when the invariant is source-proven but user-visible harm is not reproduced.
-State current ownership, desired invariant, abstraction boundary, and what remains unmeasured.
-
-## New Pull Request Format
-
-Use this format only after the user selects Pull request mode and the implementation is complete.
-
-### Title
-
-```text
-<area>: <specific user-visible or maintainability fix>
-```
-
-### Body
-
-```markdown
-## Summary
-
-<One concise paragraph describing the root cause and the scoped fix.>
-
-## Evidence
-
-- `<path:line>`: <specific source or reproduced behavior that established the problem>.
-- <Relevant issue, prior pull request, command output, benchmark, or API contract>.
-
-## Changes
-
-- <Concrete ownership or behavior change>.
-- <Important behavior intentionally left unchanged>.
-
-## Risks and boundaries
-
-- <Dialect, provider, persistence, lifecycle, or UI behavior that remains distinct>.
-- <Why this change avoids a broader abstraction or unrelated cleanup>.
-
-## Verification
-
-- `<focused command>` — <observed result>.
-
-I checked all relevant issues, comments, pull requests, and support discussions; this pull request is not a duplicate.
-```
-
-Do not include `FORMAT.md`, `ISSUES-PRS.md`, or fork-only `AGENTS.md` changes in an upstream pull request.
-
-## Existing Issue Comment Format
-
-```markdown
-Hi, thanks for documenting this.
-
-I noticed one additional detail in the current implementation:
-
-- `<path:line>`: <specific evidence>.
-- <Observed or source-proven consequence>.
-
-This appears to share the issue's root cause because <precise ownership link>.
-
-Would it make sense to <one scoped question or direction>?
-
-I checked all relevant issues, comments, pull requests, and support discussions; this evidence is not already reported.
-
-I am reporting this finding only and am not currently proposing a pull request.
-```
-
-## Existing Pull Request Comment Format
-
-```markdown
-Hi, thanks for working on this.
-
-I noticed one edge in the current diff:
-
-- `<path:line or diff hunk>`: <specific evidence>.
-- <Observed or source-proven consequence>.
-
-This does not require expanding the current scope unless you consider it part of the same invariant.
-
-Would it make sense to <one concrete question>?
-
-I checked all relevant issues, comments, pull requests, and support discussions; this evidence is not already reported.
-
-I am reporting this finding only and am not currently proposing a pull request.
-```
-
-## Condensed Output Contract
-
-When presenting candidate reports to the user, use this stable order:
-
-```text
-ID: ISSUE-YYYY-NNN
-Status: Hold | Drafted | Implementing | Ready | Published | Closed | Rejected
-Mode: Issue | Pull request | Undecided
-Target: new issue | issue comment | new pull request | pull request comment | undecided
-Evidence: Observed | Source-proven | Assumed | Not measured
-Title: <draft title>
-Root cause: <one sentence>
-Impact: <observed, source-proven, or not measured>
-Missing: <remaining evidence or none>
-Location: <URL or Not published.>
-```
-
-Do not dump raw search output or duplicate the full ledger entry unless requested.
-
-## Publication Gate
-
-Before publishing, verify every item:
-
-- The exact finding ID exists in `ISSUES-PRS.md`.
-- The ledger status and allocator are current.
-- The user selected Issue or Pull request mode.
-- Current `upstream/develop` still contains the relevant behavior.
-- Every plausible prior-art candidate was read fully.
-- The selected target owns the same root cause.
-- The evidence class matches the actual proof.
-- Claims distinguish current behavior, maintenance risk, assumptions, and unmeasured impact.
-- The proposed direction is smaller than the duplication it removes.
-- Issue mode contains one root cause and one requested decision.
-- Pull request mode contains one coherent, verified implementation.
-- The user approved the exact draft and target.
-- The duplicate-search statement is truthful.
-- The ledger is updated to Published immediately after successful publication.
-
-## Prohibited Actions
-
-- Never publish without explicit approval of the exact draft and target.
-- Never choose Issue or Pull request mode on the user's behalf.
-- Never implement a finding while its delivery mode is Issue or Undecided.
-- Never open a pull request before its entry is Ready and the exact PR draft is approved.
-- Never report clone-detector output as proof.
-- Never report boilerplate, generated code, tests, migrations, or intentional boundary mirrors as DRY defects.
-- Never inflate source-proven maintenance risk into observed user harm.
-- Never split one root cause across multiple IDs.
-- Never combine independent root causes into one report.
-- Never publish internal priority, confidence, adversarial review notes, or severity labels upstream.
+[Showing lines 1-300 of 491. Use :301 to continue]

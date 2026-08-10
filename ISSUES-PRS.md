@@ -1,10 +1,9 @@
-# Issue and Pull Request Publication Status
+# Historical Issue and Pull Request Ledger
 
-This file is the sole source of truth for every finding's ID, delivery mode, lifecycle status, evidence, and location.
-Read and update this ledger instead of inferring state from chat history, clone reports, or earlier reviews.
-`FORMAT.md` owns research, drafting, implementation authorization, approval, and publication rules.
-
-Next finding ID: ISSUE-2026-025
+This file preserves the complete pre-migration records and their original identifiers.
+`ISSUES.md` and `issues/ISSUE-NNN.md` superseded this ledger on 2026-08-10 and are authoritative.
+Each historical `ISSUE-2026-NNN` maps to the canonical `ISSUE-NNN` with the same numeric suffix.
+Do not update this archive or use it as an allocator or current-state source.
 
 ## Datastore Findings
 
