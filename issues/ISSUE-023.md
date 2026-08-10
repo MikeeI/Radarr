@@ -69,13 +69,13 @@ The published pull request implements only this safe controller boundary.
 
 ## Missing
 
-- The measured allocation result needs scope-qualified review; review decision and terminal disposition remain pending.
+- The exact benchmark reply awaits publication approval; review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Qualify queue memory result
-Next: Distinguish allocation traffic from peak memory before drafting a reply to the review question.
-Done when: The reply draft answers the requested memory comparison without claiming unmeasured working-set impact.
+Index: Approve queue memory reply
+Next: Show the exact target and benchmark reply draft for publication approval.
+Done when: The user approves the exact current draft and target or declines publication.
 
 ## Performance evidence
 
@@ -154,6 +154,32 @@ The benchmark passed the predefined 20% meaningful-improvement threshold. It exc
 
 #### Issues Fixed or Closed by this PR
 None.
+
+### Disclosure
+
+Investigated thoroughly with GPT-5.6 Codex (high reasoning effort), using [Oh My Pi](https://github.com/can1357/oh-my-pi) as the agent framework.
+
+This report is not generic or unreviewed AI-generated output. Its claims were checked against the cited evidence, and it includes the relevant detail intended to help maintainers resolve the issue.
+
+If reports like this are not useful to the project, please let me know and I will refrain from submitting similar ones. My intent is to help without wasting maintainer time or energy or discouraging their work.
+
+Thank you for your work.
+````
+
+Review reply target:
+
+```text
+https://github.com/Radarr/Radarr/pull/11605#discussion_r3752043302
+```
+
+Review reply body:
+
+````markdown
+I measured managed allocation traffic on .NET 8.0.29 Release with 1,000 synthetic pending items and 250 selected IDs, using three warmups and 15 interleaved samples.
+
+Median current-thread allocations fell from 48,048,136 bytes before to 225,208 bytes after (-99.53%). Both implementations produced the same checksum (`62750`).
+
+This benchmark isolates pending-item classification. It does not include real `PendingReleaseService` hydration, the subsequent calls to `RemovePendingQueueItems`, or peak process working set. In this workload, the change builds the pending queue once and creates one request-scoped dictionary instead of rebuilding the queue for each selected ID.
 
 ### Disclosure
 
