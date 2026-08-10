@@ -38,14 +38,16 @@ Impact [N]: No API endpoint benchmark or production latency reduction has been m
 - [O] https://github.com/Radarr/Radarr/pull/11604 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-11.
 - [O] Maintainer review asked for before/after memory usage:
   https://github.com/Radarr/Radarr/pull/11604#discussion_r3752035456; checked=2026-08-11.
+- [O] The approved benchmark reply was published verbatim:
+  https://github.com/Radarr/Radarr/pull/11604#discussion_r3754159049; checked=2026-08-11.
 
 ## Prior art
 
 Coverage: Complete pull request thread and merge metadata checked=2026-08-11.
 Gaps:
-- The maintainer requested before/after memory usage; no reply or terminal disposition is present.
+- The benchmark reply is published; review decision and terminal disposition remain pending.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11604 — canonical published contribution with an unanswered review question.
+Target fit: https://github.com/Radarr/Radarr/pull/11604 — canonical published contribution awaiting maintainer disposition.
 
 ## Direction
 
@@ -66,13 +68,13 @@ The published pull request implements this local algorithm change without adding
 
 ## Missing
 
-- The approved benchmark reply must be published; review decision and terminal disposition remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Answer memory benchmark review
-Next: After approval, reply to the maintainer with the measured allocations and their scope.
-Done when: The reply URL is recorded and the pull request thread reflects the benchmark result.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Performance evidence
 
@@ -162,7 +164,9 @@ Review reply target:
 https://github.com/Radarr/Radarr/pull/11604#discussion_r3752035456
 ```
 
-Review reply body:
+Published reply: https://github.com/Radarr/Radarr/pull/11604#discussion_r3754159049
+
+Published reply body:
 
 ````markdown
 I measured managed allocation traffic on .NET 8.0.29 Release with 5,000 movie rows and 4,000 deterministically shuffled file-statistics rows, using three warmups and 15 interleaved samples.
