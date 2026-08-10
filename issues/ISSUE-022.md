@@ -8,7 +8,7 @@ Priority: High
 Confidence: High
 Type: Performance — result-linking algorithm
 Created: 2026-08-09
-Updated: 2026-08-10
+Updated: 2026-08-11
 Source: `upstream/develop@c6fef4309de3ffdd5e0e9607ad30beb12d791333`
 
 ## Root
@@ -35,15 +35,17 @@ Impact [N]: No API endpoint benchmark or production latency reduction has been m
 - [O] With 5,000 movies and 4,000 shuffled file rows, median elapsed time fell from 96.0968 ms to 0.1996 ms (99.79%).
 - [O] Median current-thread managed allocations fell from 640,080 to 113,584 bytes (82.25%); checksum `148567209` matched.
 - [O] Baseline and candidate elapsed-time coefficients of variation were 2.11% and 20.84%; the candidate ran below one millisecond.
-- [O] https://github.com/Radarr/Radarr/pull/11604 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
+- [O] https://github.com/Radarr/Radarr/pull/11604 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-11.
+- [O] Maintainer review asked for before/after memory usage:
+  https://github.com/Radarr/Radarr/pull/11604#discussion_r3752035456; checked=2026-08-11.
 
 ## Prior art
 
-Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-11.
 Gaps:
-- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
+- The maintainer requested before/after memory usage; no reply or terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11604 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
+Target fit: https://github.com/Radarr/Radarr/pull/11604 — canonical published contribution with an unanswered review question.
 
 ## Direction
 
@@ -64,13 +66,13 @@ The published pull request implements this local algorithm change without adding
 
 ## Missing
 
-- Review decision and terminal disposition remain pending.
+- The approved benchmark reply must be published; review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Recheck maintainer disposition
-Next: Recheck the pull request after a maintainer review, state change, or requested revision.
-Done when: The record captures the resulting review, merge, closure, or required revision.
+Index: Answer memory benchmark review
+Next: After approval, reply to the maintainer with the measured allocations and their scope.
+Done when: The reply URL is recorded and the pull request thread reflects the benchmark result.
 
 ## Performance evidence
 
@@ -142,6 +144,32 @@ The benchmark passed the predefined 20% meaningful-improvement threshold. It iso
 
 #### Issues Fixed or Closed by this PR
 None.
+
+### Disclosure
+
+Investigated thoroughly with GPT-5.6 Codex (high reasoning effort), using [Oh My Pi](https://github.com/can1357/oh-my-pi) as the agent framework.
+
+This report is not generic or unreviewed AI-generated output. Its claims were checked against the cited evidence, and it includes the relevant detail intended to help maintainers resolve the issue.
+
+If reports like this are not useful to the project, please let me know and I will refrain from submitting similar ones. My intent is to help without wasting maintainer time or energy or discouraging their work.
+
+Thank you for your work.
+````
+
+Review reply target:
+
+```text
+https://github.com/Radarr/Radarr/pull/11604#discussion_r3752035456
+```
+
+Review reply body:
+
+````markdown
+I measured managed allocation traffic on .NET 8.0.29 Release with 5,000 movie rows and 4,000 deterministically shuffled file-statistics rows, using three warmups and 15 interleaved samples.
+
+Median current-thread allocations fell from 640,080 bytes before to 113,584 bytes after (-82.25%, 5.64x less). Both implementations produced the same checksum (`148567209`).
+
+This is the isolated `MapResults` loop, so it measures allocation traffic rather than peak process working set or end-to-end `/api/v3/movie` memory. The added dictionary is request-local and becomes eligible for collection when `MapResults` returns.
 
 ### Disclosure
 

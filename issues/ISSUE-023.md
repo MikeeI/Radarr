@@ -8,7 +8,7 @@ Priority: Medium
 Confidence: High
 Type: Performance — request orchestration
 Created: 2026-08-09
-Updated: 2026-08-10
+Updated: 2026-08-11
 Source: `upstream/develop@c6fef4309de3ffdd5e0e9607ad30beb12d791333`
 
 ## Root
@@ -37,15 +37,17 @@ Impact [N]: It excludes pending-queue hydration and removal, so no request or pr
 - [O] For 250 selected IDs, median elapsed time fell from 8.2230 ms to 0.0691 ms (99.16%).
 - [O] Median current-thread managed allocations fell from 48,048,136 to 225,208 bytes (99.53%); checksum `62750` matched.
 - [O] Baseline and candidate elapsed-time coefficients of variation were 6.00% and 4.79%.
-- [O] https://github.com/Radarr/Radarr/pull/11605 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
+- [O] https://github.com/Radarr/Radarr/pull/11605 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-11.
+- [O] Maintainer review asked for before/after memory usage with many pending results:
+  https://github.com/Radarr/Radarr/pull/11605#discussion_r3752043302; checked=2026-08-11.
 
 ## Prior art
 
-Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-11.
 Gaps:
-- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
+- The maintainer requested memory measurements for a large pending queue; no reply or terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11605 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
+Target fit: https://github.com/Radarr/Radarr/pull/11605 — canonical published contribution with an unanswered review question.
 
 ## Direction
 
@@ -67,13 +69,13 @@ The published pull request implements only this safe controller boundary.
 
 ## Missing
 
-- Review decision and terminal disposition remain pending.
+- The measured allocation result needs scope-qualified review; review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Recheck maintainer disposition
-Next: Recheck the pull request after a maintainer review, state change, or requested revision.
-Done when: The record captures the resulting review, merge, closure, or required revision.
+Index: Qualify queue memory result
+Next: Distinguish allocation traffic from peak memory before drafting a reply to the review question.
+Done when: The reply draft answers the requested memory comparison without claiming unmeasured working-set impact.
 
 ## Performance evidence
 

@@ -34,8 +34,8 @@ Next finding ID: ISSUE-025
 | [ISSUE-019](issues/ISSUE-019.md) | client schema: property-name casing duplicates the common string utility | Published | Pull request | New pull request | Low | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11607 |
 | [ISSUE-020](issues/ISSUE-020.md) | movie details: modal visibility bypasses the existing state hook | Published | Pull request | New pull request | Low | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11608 |
 | [ISSUE-021](issues/ISSUE-021.md) | test runner: shell wrapper suppresses failed test exit codes | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11603 |
-| [ISSUE-022](issues/ISSUE-022.md) | movie statistics: result linking repeatedly scans every file row | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11604 |
-| [ISSUE-023](issues/ISSUE-023.md) | queue API: bulk removal rebuilds pending lookup for every ID | Published | Pull request | New pull request | Medium | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11605 |
+| [ISSUE-022](issues/ISSUE-022.md) | movie statistics: result linking repeatedly scans every file row | Published | Pull request | New pull request | High | Answer memory benchmark review | https://github.com/Radarr/Radarr/pull/11604 |
+| [ISSUE-023](issues/ISSUE-023.md) | queue API: bulk removal rebuilds pending lookup for every ID | Published | Pull request | New pull request | Medium | Qualify queue memory result | https://github.com/Radarr/Radarr/pull/11605 |
 | [ISSUE-024](issues/ISSUE-024.md) | movie editor: bulk notifications repeat resource data queries | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11606 |
 
 ## Terminal
