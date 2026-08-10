@@ -39,14 +39,15 @@ Impact [N]: No production SQL trace or production latency reduction has been mea
 - [O] Median elapsed time fell from 7.2449 ms to 6.8647 ms (5.25%), below the predefined 20% meaningful-improvement threshold.
 - [O] Median current-thread managed allocations fell from 948,200 to 190,176 bytes (79.94%); checksum `1179520500` matched.
 - [O] Baseline and candidate elapsed-time coefficients of variation were 5.72% and 7.08%.
+- [O] https://github.com/Radarr/Radarr/pull/11606 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
 
 ## Prior art
 
-Coverage: Published pull request and recorded prior art rechecked during migration; checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
 Gaps:
-- None for publication; upstream disposition remains pending.
+- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11606 — published pull request owns this correction; review remains pending.
+Target fit: https://github.com/Radarr/Radarr/pull/11606 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
 
 ## Direction
 
@@ -69,13 +70,13 @@ The published pull request keeps individual SignalR broadcasts and the single-it
 
 ## Missing
 
-- Upstream review, merge, and any required rebase remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Monitor upstream review
-Next: Read the current pull request thread and merge state.
-Done when: The record captures any review, merge, closure, or required rebase.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Performance evidence
 

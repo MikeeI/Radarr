@@ -37,14 +37,15 @@ Impact [N]: It excludes pending-queue hydration and removal, so no request or pr
 - [O] For 250 selected IDs, median elapsed time fell from 8.2230 ms to 0.0691 ms (99.16%).
 - [O] Median current-thread managed allocations fell from 48,048,136 to 225,208 bytes (99.53%); checksum `62750` matched.
 - [O] Baseline and candidate elapsed-time coefficients of variation were 6.00% and 4.79%.
+- [O] https://github.com/Radarr/Radarr/pull/11605 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
 
 ## Prior art
 
-Coverage: Published pull request and recorded prior art rechecked during migration; checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
 Gaps:
-- None for publication; upstream disposition remains pending.
+- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11605 — published pull request owns this correction; review remains pending.
+Target fit: https://github.com/Radarr/Radarr/pull/11605 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
 
 ## Direction
 
@@ -66,13 +67,13 @@ The published pull request implements only this safe controller boundary.
 
 ## Missing
 
-- Upstream review, merge, and any required rebase remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Monitor upstream review
-Next: Read the current pull request thread and merge state.
-Done when: The record captures any review, merge, closure, or required rebase.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Performance evidence
 

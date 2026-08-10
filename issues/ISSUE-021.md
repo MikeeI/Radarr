@@ -29,14 +29,17 @@ Impact [O]: The focused stub reproduction observed both the failing and successf
 - [S] Pull request commit `9158b21b5` replaces the conditional with `exit "$EXIT_CODE"`.
 - [O] A stubbed `dotnet` returning `7` caused `test.sh Linux Unit Test` to return `7`.
 - [O] A stubbed `dotnet` returning `0` caused the same command to return `0`.
+- [O] https://github.com/Radarr/Radarr/pull/11603 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
+- [O] https://github.com/Radarr/Radarr/pull/11603#issuecomment-5233795917 — a thread participant recommended waiting for maintainer feedback before further submissions.
+- [O] https://github.com/Radarr/Radarr/pull/11603#issuecomment-5233883195 — the author stated that more complex submissions would wait for maintainer direction.
 
 ## Prior art
 
-Coverage: Published pull request and recorded prior art rechecked during migration; checked=2026-08-10.
+Coverage: Complete pull request thread, both comments, and merge metadata checked=2026-08-10.
 Gaps:
-- None for publication; upstream disposition remains pending.
+- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11603 — published pull request owns this correction; review remains pending.
+Target fit: https://github.com/Radarr/Radarr/pull/11603 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
 
 ## Direction
 
@@ -56,13 +59,13 @@ The published pull request implements this one-line ownership rule.
 
 ## Missing
 
-- Upstream review, merge, and any required rebase remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Monitor upstream review
-Next: Read the current pull request thread and merge state.
-Done when: The record captures any review, merge, closure, or required rebase.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Implementation
 

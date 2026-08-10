@@ -31,12 +31,12 @@ Next finding ID: ISSUE-025
 | [ISSUE-016](issues/ISSUE-016.md) | health checks: disabled RSS still reports missing RSS indexers | Hold | Undecided | Undecided | Medium | Resolve RSS health policy | Not published. |
 | [ISSUE-017](issues/ISSUE-017.md) | freebox: an empty torrent queue can reach LINQ as null | Hold | Undecided | Undecided | Medium | Replay empty Freebox queue | Not published. |
 | [ISSUE-018](issues/ISSUE-018.md) | plex: path refresh stops after the first matching library | Hold | Undecided | Undecided | Medium | Verify multi-library Plex refresh | Not published. |
-| [ISSUE-019](issues/ISSUE-019.md) | client schema: property-name casing duplicates the common string utility | Published | Pull request | New pull request | Low | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11607 |
-| [ISSUE-020](issues/ISSUE-020.md) | movie details: modal visibility bypasses the existing state hook | Published | Pull request | New pull request | Low | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11608 |
-| [ISSUE-021](issues/ISSUE-021.md) | test runner: shell wrapper suppresses failed test exit codes | Published | Pull request | New pull request | High | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11603 |
-| [ISSUE-022](issues/ISSUE-022.md) | movie statistics: result linking repeatedly scans every file row | Published | Pull request | New pull request | High | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11604 |
-| [ISSUE-023](issues/ISSUE-023.md) | queue API: bulk removal rebuilds pending lookup for every ID | Published | Pull request | New pull request | Medium | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11605 |
-| [ISSUE-024](issues/ISSUE-024.md) | movie editor: bulk notifications repeat resource data queries | Published | Pull request | New pull request | High | Monitor upstream review | https://github.com/Radarr/Radarr/pull/11606 |
+| [ISSUE-019](issues/ISSUE-019.md) | client schema: property-name casing duplicates the common string utility | Published | Pull request | New pull request | Low | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11607 |
+| [ISSUE-020](issues/ISSUE-020.md) | movie details: modal visibility bypasses the existing state hook | Published | Pull request | New pull request | Low | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11608 |
+| [ISSUE-021](issues/ISSUE-021.md) | test runner: shell wrapper suppresses failed test exit codes | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11603 |
+| [ISSUE-022](issues/ISSUE-022.md) | movie statistics: result linking repeatedly scans every file row | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11604 |
+| [ISSUE-023](issues/ISSUE-023.md) | queue API: bulk removal rebuilds pending lookup for every ID | Published | Pull request | New pull request | Medium | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11605 |
+| [ISSUE-024](issues/ISSUE-024.md) | movie editor: bulk notifications repeat resource data queries | Published | Pull request | New pull request | High | Recheck maintainer disposition | https://github.com/Radarr/Radarr/pull/11606 |
 
 ## Terminal
 

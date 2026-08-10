@@ -39,14 +39,15 @@ Impact [N]: No incorrect modal behavior or user-visible divergence was reproduce
 - [S] Sonarr pull request [#6533](https://github.com/Sonarr/Sonarr/pull/6533) explicitly introduced the hook to replace the same repeated state and callbacks.
 - [S] Commit `b6df1c34e` replaces the local wrappers with six independent hook calls while preserving the composed delete transition.
 - [S] The formatted implementation removes 61 lines, adds 32 lines, and reduces the component by 29 net lines.
+- [O] https://github.com/Radarr/Radarr/pull/11608 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
 
 ## Prior art
 
-Coverage: Published pull request and recorded prior art rechecked during migration; checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
 Gaps:
-- None for publication; upstream disposition remains pending.
+- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11608 — published pull request owns this correction; review remains pending.
+Target fit: https://github.com/Radarr/Radarr/pull/11608 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
 
 ## Direction
 
@@ -70,13 +71,13 @@ It keeps `handleDeleteMoviePress` feature-local and closes edit before opening d
 
 ## Missing
 
-- Upstream review, merge, and any required rebase remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Monitor upstream review
-Next: Read the current pull request thread and merge state.
-Done when: The record captures any review, merge, closure, or required rebase.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Shared change pressure
 

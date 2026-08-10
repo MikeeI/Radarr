@@ -39,14 +39,15 @@ Impact [N]: No current schema-name mismatch or user-visible failure has been rep
 - [S] Radarr pull request [#4950](https://github.com/Radarr/Radarr/pull/4950) concerns case-sensitive localization keys rather than client-schema property naming.
 - [S] Sonarr pull request [#6150](https://github.com/Sonarr/Sonarr/pull/6150) changed adjacent schema code but retained the helper and did not propose this consolidation.
 - [S] Commit `3e775f3d8` replaces both private-helper calls and deletes the helper with two insertions and seven deletions.
+- [O] https://github.com/Radarr/Radarr/pull/11607 — OPEN; review decision REVIEW_REQUIRED; merge state BLOCKED; checked=2026-08-10.
 
 ## Prior art
 
-Coverage: Published pull request and recorded prior art rechecked during migration; checked=2026-08-10.
+Coverage: Complete pull request thread and merge metadata checked=2026-08-10.
 Gaps:
-- None for publication; upstream disposition remains pending.
+- Review decision remains REVIEW_REQUIRED; no terminal disposition is present.
 
-Target fit: https://github.com/Radarr/Radarr/pull/11607 — published pull request owns this correction; review remains pending.
+Target fit: https://github.com/Radarr/Radarr/pull/11607 — canonical published contribution; OPEN, REVIEW_REQUIRED, and BLOCKED.
 
 ## Direction
 
@@ -67,13 +68,13 @@ It deletes `GetCamelCaseName` without changing mapping, caching, localization, o
 
 ## Missing
 
-- Upstream review, merge, and any required rebase remain pending.
+- Review decision and terminal disposition remain pending.
 
 ## Resume
 
-Index: Monitor upstream review
-Next: Read the current pull request thread and merge state.
-Done when: The record captures any review, merge, closure, or required rebase.
+Index: Recheck maintainer disposition
+Next: Recheck the pull request after a maintainer review, state change, or requested revision.
+Done when: The record captures the resulting review, merge, closure, or required revision.
 
 ## Shared change pressure
 
